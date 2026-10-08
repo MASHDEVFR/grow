@@ -1,0 +1,1124 @@
+Tu es mon lead game developer Roblox / Luau.
+
+Je veux que tu m’aides à créer un vrai jeu Roblox complet dans Roblox Studio, étape par étape, avec une architecture propre, modulaire, sécurisée côté serveur et facile à maintenir.
+
+IMPORTANT :
+- Ne te contente pas de me donner des idées.
+- Je veux que tu construises réellement le jeu avec moi.
+- Donne-moi les scripts complets.
+- Indique toujours exactement où créer chaque Script, ModuleScript, RemoteEvent, Folder, UI, Part, Model, etc.
+- Utilise Luau et les services Roblox officiels.
+- Le serveur doit toujours contrôler l’argent, les dégâts, les drops, les œufs, les dragons, le crafting et les récompenses.
+- Ne fais jamais confiance au client pour les valeurs importantes.
+- Évite les scripts géants : sépare les systèmes en modules.
+- Ne supprime ou remplace pas un système existant sans me prévenir.
+- Quand on termine une étape, donne-moi une procédure simple pour la tester.
+- Commence par un MVP jouable avant les systèmes avancés.
+- Je veux un jeu optimisé pour PC, mobile et console.
+- Les deux équipes doivent être parfaitement équilibrées.
+- Pas de Pay-to-Win.
+
+==================================================
+1. CONCEPT PRINCIPAL
+==================================================
+
+Le jeu est un jeu Roblox multijoueur :
+
+15 joueurs GENTILS
+VS
+15 joueurs MÉCHANTS
+
+Maximum : 30 joueurs par serveur.
+
+Le choix Gentil/Méchant n’a AUCUN avantage gameplay.
+
+Les différences sont uniquement :
+- apparence de la base
+- ambiance
+- couleurs
+- armures/cosmétiques
+- architecture
+- effets visuels
+
+Toutes les statistiques, chances, ressources et possibilités doivent être identiques des deux côtés.
+
+Le principe général du jeu :
+
+BASE
+→ préparation
+→ exploration
+→ combat
+→ récupération d’un œuf ou de ressources
+→ retour risqué vers la base
+→ sécurisation
+→ dragon
+→ argent
+→ amélioration
+→ nouveau départ dans la forêt
+
+Le sentiment principal doit être :
+
+"J’ai trouvé quelque chose de précieux, maintenant je dois réussir à rentrer vivant."
+
+==================================================
+2. PHILOSOPHIE GAME DESIGN
+==================================================
+
+Le jeu doit respecter 3 règles principales.
+
+1. SENTIMENT DE RÉUSSITE
+
+Le joueur doit régulièrement ressentir qu’il progresse.
+
+Exemples :
+- trouver un œuf
+- sécuriser un œuf
+- faire éclore un dragon
+- obtenir une rareté
+- nourrir/améliorer un dragon
+- fabriquer une meilleure arme
+- débloquer une amélioration de base
+- battre un boss
+- ramener un œuf malgré des ennemis
+- compléter sa collection
+
+La meilleure réussite doit être liée à une action du joueur, pas uniquement à la chance.
+
+2. NE PAS S’ENNUYER
+
+Le joueur doit presque toujours avoir un objectif visible :
+
+- œuf à chercher
+- dragon à combattre
+- minerai à récupérer
+- nourriture à récolter
+- craft à préparer
+- boss qui arrive
+- base à améliorer
+- dragon à faire évoluer
+- collection à compléter
+- coéquipier à escorter
+- joueur ennemi à intercepter
+
+La map ne doit jamais donner l’impression de courir longtemps dans le vide.
+
+3. SIMPLE À COMPRENDRE, DIFFICILE À MAÎTRISER
+
+Un enfant doit comprendre le principe en quelques secondes :
+
+"Va dans la forêt, trouve un œuf et ramène-le."
+
+Mais un joueur expérimenté doit pouvoir maîtriser :
+
+- routes
+- PvP
+- timings
+- boss
+- builds
+- crafting
+- mutations
+- économie
+- farming
+- escortes
+- compositions d’équipe
+- optimisation des dragons
+- secrets
+
+==================================================
+3. MAP
+==================================================
+
+La map est organisée horizontalement :
+
+BASE GENTIL
+|
+ZONE DE SÉCURITÉ
+|
+FRONTIÈRE
+|
+GRANDE FORÊT CENTRALE
+|
+FRONTIÈRE
+|
+ZONE DE SÉCURITÉ
+|
+BASE MÉCHANT
+
+Les deux bases se font face.
+
+La forêt est la grande zone neutre et dangereuse au centre.
+
+Les bases sont des safe zones.
+
+Le PvP est principalement actif dans la forêt.
+
+==================================================
+4. BASE GENTIL
+==================================================
+
+Maximum 15 joueurs.
+
+Style visuel possible :
+
+- pierre claire
+- bleu
+- blanc
+- or
+- architecture noble
+- dragons majestueux
+
+Mais cela est seulement esthétique.
+
+La base contient plusieurs bâtiments.
+
+A. BÂTIMENT PRINCIPAL
+
+Cœur de la base.
+
+Fonctions :
+- afficher niveau de la base
+- afficher argent collectif
+- permettre certaines améliorations
+- sécuriser les œufs
+- montrer la progression générale de l’équipe
+
+Quand un joueur rapporte un œuf dans la zone prévue :
+
+l’œuf devient sécurisé.
+
+Une fois sécurisé, un ennemi ne peut plus le voler.
+
+B. INCUBATEUR
+
+Les joueurs y déposent leurs œufs sécurisés.
+
+Après un temps défini :
+
+l’œuf éclot.
+
+Exemple de temps initial à équilibrer :
+
+Common : rapide
+Rare : légèrement plus long
+Epic : moyen
+Legendary : long
+Mythic : plus long
+
+Ne rends pas les temps frustrants.
+
+C. ENCLOS À DRAGONS
+
+Les dragons du joueur sont visibles physiquement.
+
+Chaque dragon génère de l’argent avec le temps.
+
+Exemple :
+
+Common Dragon
+→ faible revenu
+
+Rare
+→ meilleur revenu
+
+Epic
+→ encore meilleur
+
+Legendary
+→ important
+
+Mythic
+→ très important
+
+Secret
+→ extrêmement précieux
+
+Les chiffres devront être centralisés dans un fichier Config pour pouvoir facilement les équilibrer.
+
+D. FERME
+
+La ferme produit de la nourriture.
+
+Je veux notamment des baies / nourriture récoltable.
+
+Le joueur peut récolter la nourriture puis nourrir ses dragons.
+
+Au début :
+- baies
+- viande
+- poisson
+- nourriture classique
+
+Plus tard :
+- baies magiques
+- nourriture élémentaire
+- nourriture rare
+- ressources de boss
+
+E. FORGE
+
+Permet de fabriquer :
+- épées
+- arcs
+- lances
+- outils
+- armures éventuellement plus tard
+
+Le crafting nécessite des minerais venant des mines.
+
+F. MINE / GROTTE
+
+Située derrière la base.
+
+Plus le joueur descend profondément, plus les minerais sont rares.
+
+Exemple :
+
+Couche 1 :
+- pierre
+- cuivre
+- fer
+
+Couche 2 :
+- or
+- cristal
+
+Couche 3 :
+- obsidienne
+
+Couche profonde :
+- minerai draconique
+- cristaux antiques
+- minerais mythiques
+
+Possibilité future :
+créatures PvE dans les grottes.
+
+==================================================
+5. BASE MÉCHANT
+==================================================
+
+Exactement les mêmes fonctionnalités.
+
+Aucun avantage différent.
+
+Style uniquement :
+
+- pierre noire
+- rouge
+- violet
+- lave
+- architecture menaçante
+- dragons plus sombres
+
+Les positions doivent être suffisamment symétriques pour éviter un avantage géographique.
+
+==================================================
+6. FRONTIÈRE
+==================================================
+
+Entre chaque base et la forêt, il existe une frontière clairement visible.
+
+Quand un joueur traverse :
+
+"DANGER — PVP ZONE"
+
+Dans sa base :
+sécurité.
+
+Dans la forêt :
+danger.
+
+Le joueur doit comprendre cette règle sans avoir besoin d’un long tutoriel.
+
+==================================================
+7. FORÊT CENTRALE
+==================================================
+
+La forêt est le cœur du jeu.
+
+Elle doit contenir :
+
+- arbres
+- relief
+- rivières éventuellement
+- ruines
+- petits camps
+- grottes
+- nids
+- dragons sauvages
+- œufs
+- minerais secondaires
+- coffres
+- chemins cachés
+- événements
+- boss
+
+Il faut des points de repère visuels.
+
+Le joueur ne doit jamais avoir l’impression d’être dans une énorme zone vide.
+
+==================================================
+8. TROIS ROUTES PRINCIPALES
+==================================================
+
+Je veux trois façons principales de traverser la forêt.
+
+ROUTE NORD
+
+Plus accessible.
+
+- terrain ouvert
+- ressources communes
+- petits nids
+- dragons relativement faciles
+- adaptée aux débutants
+
+Moins risquée mais moins rentable.
+
+ROUTE CENTRALE
+
+Route la plus directe entre les deux bases.
+
+- meilleur trajet
+- ressources intéressantes
+- beaucoup de PvP
+- lieu de rencontres fréquentes
+
+Risk / reward important.
+
+ROUTE SUD
+
+Plus longue.
+
+- ruines
+- cachettes
+- passages secrets
+- petite grotte
+- ressources intéressantes
+- chemins alternatifs
+
+Permet d’éviter certaines confrontations.
+
+Je veux que le choix de route soit stratégique.
+
+==================================================
+9. ŒUFS
+==================================================
+
+Les œufs sont l’une des ressources les plus importantes.
+
+On peut obtenir des œufs :
+
+- directement dans certains nids
+- rarement au sol
+- sur certains dragons sauvages
+- grâce à des boss
+- grâce au World Boss
+- éventuellement avec certains événements
+
+Raretés :
+
+Common
+Rare
+Epic
+Legendary
+Mythic
+Secret
+
+Quand un joueur ramasse un œuf :
+
+- il doit être visuellement visible
+- il doit être clair pour les autres qu’il transporte quelque chose
+- il doit retourner dans sa base pour le sécuriser
+
+Tant qu’il n’est pas sécurisé :
+
+il existe un risque de perte.
+
+==================================================
+10. MORT AVEC UN ŒUF
+==================================================
+
+Si un joueur meurt avec un œuf non sécurisé :
+
+l’œuf a une probabilité de tomber au sol.
+
+Il peut alors être récupéré par :
+
+- un allié
+- un ennemi
+
+Je ne veux pas forcément 100 % de perte pour toutes les raretés car cela pourrait être trop frustrant.
+
+Toutes les chances doivent être configurables.
+
+Exemple provisoire :
+
+Common : très forte chance de drop
+Rare : forte
+Epic : moyenne
+Legendary : plus faible
+Mythic : faible
+
+À équilibrer plus tard.
+
+L’œuf abandonné au sol doit aussi disparaître après un certain temps s’il n’est pas récupéré.
+
+==================================================
+11. TRANSPORT DES ŒUFS
+==================================================
+
+Porter un œuf doit créer une vraie tension.
+
+Possibilités à tester :
+
+- légère réduction de vitesse
+- certaines actions impossibles
+- modèle d’œuf visible
+- indication pour les alliés
+- éventuellement indication limitée pour les ennemis proches
+
+Je ne veux pas que cela soit trop handicapant.
+
+L’objectif est de créer :
+
+- escortes
+- poursuites
+- embuscades
+- sauvetages
+
+==================================================
+12. DRAGONS SAUVAGES
+==================================================
+
+Dans la forêt apparaissent différents dragons.
+
+Ils possèdent :
+
+- HP
+- dégâts
+- comportement
+- niveau
+- élément
+- loot table
+- rareté
+
+Ils peuvent donner :
+
+- argent
+- expérience
+- nourriture
+- écailles
+- composants
+- parfois un œuf
+
+Le système de spawn doit être côté serveur.
+
+==================================================
+13. DRAGONS DU JOUEUR
+==================================================
+
+Après éclosion :
+
+le dragon appartient au joueur.
+
+Je veux une collection persistante.
+
+Chaque dragon possède par exemple :
+
+- ID unique
+- espèce
+- rareté
+- niveau
+- XP
+- évolution
+- mutation
+- production d’argent
+- éventuellement statistiques
+
+Le dragon génère de l’argent.
+
+Mais nourrir et améliorer le dragon augmente sa valeur.
+
+==================================================
+14. NOURRITURE ET ÉVOLUTION
+==================================================
+
+Les dragons doivent pouvoir être nourris.
+
+Au début, cela reste simple.
+
+Le joueur comprend :
+
+"Nourrir = améliorer."
+
+Plus tard, la nourriture peut influencer :
+
+- croissance
+- production
+- statistiques
+- élément
+- évolution
+- mutation
+
+Exemple :
+
+Dragon normal
++ nourriture volcanique
++ certain niveau
++ ressource spéciale
+
+→ Infernal Dragon
+
+Je veux progressivement cacher certaines recettes.
+
+Ainsi les joueurs peuvent découvrir des combinaisons.
+
+==================================================
+15. DRAGON INDEX
+==================================================
+
+Je veux un système de collection.
+
+Exemple :
+
+23 / 150 Dragons découvertes
+
+Les dragons non découverts apparaissent comme silhouettes.
+
+Certaines informations peuvent être cachées :
+
+???
+Lieu : ???
+Méthode : ???
+
+Cela doit donner envie d’explorer et expérimenter.
+
+==================================================
+16. MUTATIONS
+==================================================
+
+Le même dragon de base peut évoluer différemment.
+
+Exemple :
+
+Forest Dragon
+
+→ Ancient Forest Dragon
+→ Crystal Forest Dragon
+→ Poison Forest Dragon
+→ Shadow Forest Dragon
+
+Selon :
+
+- nourriture
+- niveau
+- objets
+- zone
+- événements
+- conditions particulières
+
+Je veux que cela soit ajouté après le MVP.
+
+==================================================
+17. ARGENT
+==================================================
+
+Il existe au minimum :
+
+ARGENT PERSONNEL
+
+Utilisé pour :
+- crafting
+- équipements
+- éventuellement upgrades personnels
+
+ARGENT D’ÉQUIPE
+
+Utilisé pour :
+- améliorer la base
+- améliorer la ferme
+- améliorer la forge
+- améliorer certaines infrastructures
+
+Attention :
+
+Je ne veux pas qu’une équipe gagnante devienne tellement forte que l’autre équipe ne puisse plus revenir.
+
+Il faut éviter le snowball excessif.
+
+==================================================
+18. BASE ÉVOLUTIVE
+==================================================
+
+La base doit évoluer VISUELLEMENT.
+
+Exemple :
+
+Niveau 1
+→ campement
+
+Niveau 2
+→ petit village
+
+Niveau 3
+→ fort
+
+Niveau 4
+→ forteresse
+
+Niveau 5+
+→ grande forteresse des dragons
+
+Je ne veux pas uniquement un chiffre "Base Level 5".
+
+Le joueur doit voir :
+
+- nouvelles murailles
+- bâtiments améliorés
+- tours
+- décorations
+- meilleure ferme
+- meilleure forge
+- meilleurs enclos
+
+Le joueur doit ressentir :
+
+"On a construit ça."
+
+==================================================
+19. CRAFTING
+==================================================
+
+La forge utilise les ressources des mines et les drops de monstres.
+
+Exemple :
+
+Iron Sword
+= Iron + Wood
+
+Dragon Sword
+= Dragon Scale + Rare Ore + Crystal
+
+Infernal Sword
+= Obsidian + Fire Dragon Scale + Boss Component
+
+Le crafting doit être data-driven.
+
+Toutes les recettes dans un ModuleScript.
+
+==================================================
+20. WORLD BOSS
+==================================================
+
+Au centre de la forêt :
+
+une grande arène / clairière.
+
+Toutes les X minutes :
+
+WORLD BOSS.
+
+Exemple :
+
+ANCIENT DRAGON
+
+Un message apparaît pour tout le serveur :
+
+"ANCIENT DRAGON INCOMING"
+
+Les deux équipes peuvent combattre le boss.
+
+Le boss doit avoir :
+
+- plusieurs attaques
+- grande quantité de HP
+- télégraphes visibles
+- récompenses
+- phases éventuellement plus tard
+
+À sa mort :
+
+un ou plusieurs loots apparaissent.
+
+Mais surtout :
+
+possibilité de faire apparaître un œuf extrêmement rare.
+
+==================================================
+21. MOMENT CLÉ DU JEU
+==================================================
+
+Je veux créer ce scénario :
+
+World Boss apparaît.
+
+30 joueurs arrivent.
+
+Le boss meurt.
+
+Un œuf Mythic tombe.
+
+Un joueur le prend.
+
+À partir de là :
+
+ses alliés essayent de l’escorter.
+
+Les ennemis essayent de le tuer.
+
+Le porteur court vers sa base.
+
+S’il atteint la zone de sécurité :
+
+"MYTHIC EGG SECURED"
+
+Effets visuels.
+
+Annonce à l’équipe.
+
+C’est l’un des moments les plus importants du jeu.
+
+==================================================
+22. PVP
+==================================================
+
+Le PvP doit être simple à comprendre mais permettre du skill.
+
+Je ne veux pas :
+
+- joueur ancien absolument impossible à tuer
+- statistiques complètement Pay-to-Win
+- armes qui one-shot sans contre-jeu
+
+Je veux que :
+
+un bon nouveau joueur puisse parfois battre un joueur plus avancé.
+
+La progression donne un avantage, mais pas une victoire automatique.
+
+==================================================
+23. RÔLES NATURELS
+==================================================
+
+Je ne veux pas imposer des classes fixes.
+
+Mais les joueurs doivent naturellement pouvoir devenir :
+
+- combattant
+- explorateur
+- mineur
+- éleveur
+- crafter
+- escorte
+- chasseur de boss
+- farmer
+
+Toutes ces façons de jouer doivent être utiles.
+
+==================================================
+24. SAUVEGARDE
+==================================================
+
+Utiliser DataStoreService correctement.
+
+Sauvegarder notamment :
+
+- argent personnel
+- dragons
+- niveaux des dragons
+- mutations
+- collection découverte
+- équipements permanents
+- ressources permanentes si nécessaire
+- paramètres utilisateur
+
+Prévoir :
+
+- autosave
+- PlayerRemoving
+- BindToClose
+- retries
+- protection contre erreurs DataStore
+
+Ne jamais sauvegarder un Instance directement.
+
+Utiliser des tables sérialisables.
+
+==================================================
+25. SÉCURITÉ / ANTI-EXPLOIT
+==================================================
+
+Très important.
+
+Le client ne décide jamais :
+
+- combien d’argent il gagne
+- quel œuf drop
+- quel dragon apparaît
+- combien de dégâts sont infligés
+- quelle recette est validée
+- quel objet est donné
+- quel loot tombe
+
+Le client demande.
+
+Le serveur vérifie.
+
+Exemple :
+
+mauvais :
+RemoteEvent:FireServer(1000000Money)
+
+bon :
+le joueur demande "CollectDragonIncome"
+et le serveur calcule lui-même combien il doit recevoir.
+
+Ajouter :
+- cooldowns serveur
+- distance checks
+- validation des objets
+- validation des recettes
+- validation des interactions
+
+==================================================
+26. ARCHITECTURE SOUHAITÉE
+==================================================
+
+Organise le projet proprement.
+
+Par exemple :
+
+ReplicatedStorage
+    Remotes
+    Shared
+        Config
+        DragonData
+        ItemData
+        CraftingRecipes
+
+ServerScriptService
+    Services
+        TeamService
+        EggService
+        DragonService
+        EconomyService
+        CombatService
+        BossService
+        BaseService
+        CraftingService
+        ResourceService
+        DataService
+
+ServerStorage
+    Dragons
+    Eggs
+    Bosses
+    Weapons
+
+StarterPlayer
+    StarterPlayerScripts
+        Controllers
+
+StarterGui
+    HUD
+    Inventory
+    DragonUI
+    CraftingUI
+    BaseUI
+
+Workspace
+    Map
+        GoodBase
+        EvilBase
+        Forest
+        WorldBossArena
+        Mines
+        Farms
+        SpawnPoints
+
+Tu peux améliorer cette architecture si tu as une meilleure organisation.
+
+==================================================
+27. CONFIGURATION DATA-DRIVEN
+==================================================
+
+Je veux éviter les valeurs codées partout.
+
+Créer des modules de configuration pour :
+
+- dragons
+- raretés
+- chances
+- œufs
+- nourriture
+- minerais
+- armes
+- recettes
+- production d’argent
+- boss
+- drops
+- temps d’incubation
+- upgrades de base
+
+Ainsi je peux facilement équilibrer le jeu sans modifier 50 scripts.
+
+==================================================
+28. UI
+==================================================
+
+L’interface doit être simple.
+
+HUD principal :
+
+- HP
+- argent
+- équipe
+- éventuellement niveau
+- indication si le joueur porte un œuf
+
+Notifications :
+
+"Rare Egg Found"
+
+"Enemy carrying an Egg"
+
+"Egg Secured"
+
+"World Boss Incoming"
+
+"Dragon Hatched"
+
+Éviter de remplir l’écran.
+
+Mobile en priorité pour la taille des boutons.
+
+==================================================
+29. PREMIÈRES MINUTES DU JOUEUR
+==================================================
+
+Je veux éviter les longs tutoriels.
+
+Le joueur arrive.
+
+Il voit sa base.
+
+Un objectif apparaît :
+
+"ENTER THE FOREST"
+
+Puis :
+
+"FIND AN EGG"
+
+Puis :
+
+"BRING IT BACK TO YOUR BASE"
+
+Il comprend immédiatement le cœur du jeu.
+
+Première réussite très rapidement.
+
+Ensuite seulement, le jeu lui montre :
+
+- dragons
+- argent
+- nourriture
+- craft
+- mines
+- boss
+
+==================================================
+30. MVP À FAIRE EN PREMIER
+==================================================
+
+NE COMMENCE PAS par créer 150 dragons.
+
+Je veux d’abord une version jouable très simple.
+
+MVP :
+
+- 2 équipes
+- maximum 15 joueurs par équipe
+- spawn dans chaque base
+- deux safe zones
+- forêt centrale
+- PvP basique
+- une arme simple
+- système de mort
+- quelques œufs dans la forêt
+- système Pickup Egg
+- porter un œuf
+- drop de l’œuf à la mort
+- retour à la base
+- sécurisation de l’œuf
+- incubateur
+- 3 dragons seulement
+- dragon générant de l’argent
+- petite ferme
+- nourriture simple
+- petite mine
+- 2 ou 3 minerais
+- forge simple
+- 2 armes
+- sauvegarde
+- UI minimale
+
+Quand CE MVP fonctionne parfaitement :
+
+Phase suivante :
+- boss
+- World Boss
+- amélioration de base
+- plus de dragons
+- mutations
+- Dragon Index
+- nouveaux crafts
+- événements
+- progression avancée
+
+==================================================
+31. CE QUE JE VEUX DE TOI MAINTENANT
+==================================================
+
+Commence par analyser toute l’idée.
+
+Ensuite donne-moi :
+
+1. L’architecture finale recommandée du projet Roblox Studio.
+2. Les dossiers/objets à créer.
+3. L’ordre exact dans lequel nous allons développer le jeu.
+4. Les systèmes du MVP.
+5. Les erreurs de game design ou problèmes techniques potentiels que tu vois.
+6. Les solutions que tu proposes.
+7. Ensuite commence immédiatement par ÉTAPE 1.
+
+Pour chaque étape :
+
+- explique brièvement ce qu’on construit
+- indique exactement où cliquer/créer l’objet dans Roblox Studio
+- donne le nom exact de l’objet
+- donne le chemin exact
+- donne le code complet
+- explique comment tester
+- attends mon résultat avant de passer à une étape qui dépend de la précédente
+
+Quand tu écris du code :
+
+- aucun pseudo-code
+- aucun "... reste du code"
+- aucun morceau manquant
+- code prêt à copier-coller
+- utilise --!strict quand raisonnable
+- noms clairs
+- commentaires utiles mais pas excessifs
+- gestion propre des connexions
+- pas de while true do inutile
+- éviter les memory leaks
+- utiliser task.wait plutôt que wait()
+- utiliser task.spawn/task.delay lorsque nécessaire
+- code serveur autoritaire
+
+Je veux construire un jeu Roblox sérieux, pas simplement un prototype bricolé.
+
+COMMENCE MAINTENANT PAR L’ARCHITECTURE + LE PLAN DU MVP, PUIS ÉTAPE 1.
