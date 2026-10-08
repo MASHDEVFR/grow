@@ -108,6 +108,24 @@ Anim.CLIPS = {
 Anim.ARCHER = { M1_1 = "Tir", M1_2 = "Tir", M1_3 = "Tir", M1_4 = "Tir" }
 
 local function smooth(x) return x * x * (3 - 2 * x) end
+-- Coups secs (vidéo « Sword Combat 2 ») : la frappe part d'un coup puis freine. Armé et retour en garde restent doux.
+local function snap(x) return 1 - (1 - x) ^ 3 end
+local function isImpact(poseName)
+	return string.find(poseName, "FRAPPE", 1, true) ~= nil or string.sub(poseName, 1, 4) == "ESQ_"
+		or poseName == "TOUCHE" or poseName == "GARDE_BRISEE" or poseName == "DEVIATION"
+end
+
+-- Fenêtre de la frappe (début et fin du passage vers la première pose FRAPPE), en secondes ; nil sans frappe.
+-- Sert à la traînée de la lame et au petit pas en avant.
+function Anim.strikeWindow(name)
+	local c = Anim.CLIPS[name]
+	if not c then return nil end
+	for k = 2, #c.keys do
+		local a, b = c.keys[k - 1], c.keys[k]
+		if a[2] ~= b[2] and string.find(b[2], "FRAPPE", 1, true) then return a[1], b[1] end
+	end
+	return nil
+end
 
 -- Pose d'un enchaînement au temps t (nil si terminé)
 function Anim.clipPose(name, t)
@@ -119,7 +137,8 @@ function Anim.clipPose(name, t)
 		if t < keys[k + 1][1] then i = k break end
 	end
 	local a, b = keys[i], keys[i + 1]
-	local x = smooth(math.clamp((t - a[1]) / math.max(1e-3, b[1] - a[1]), 0, 1))
+	local raw = math.clamp((t - a[1]) / math.max(1e-3, b[1] - a[1]), 0, 1)
+	local x = if a[2] ~= b[2] and isImpact(b[2]) then snap(raw) else smooth(raw)
 	local pa, pb = P[a[2]], P[b[2]]
 	local out = {}
 	for _, j in Anim.JOINTS do

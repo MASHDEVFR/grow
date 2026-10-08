@@ -1,8 +1,8 @@
 # Corrections faites dans le cloud — 8 octobre 2026
 
 Base : le `grow.rbxl` envoyé le 8/10 (version Codex : combo de 4 coups, lourd, garde, parade, contre, esquive, arc main gauche).
-À donner à Codex : `POUR_CODEX.md` (les 9 scripts, différences + code complet).
-Autre possibilité : `grow.rbxl` déjà corrigé sur la branche `claude/salut-5gw17x` (l'original reste sur `main`).
+À donner à Codex : `POUR_CODEX.md` (les 9 scripts, différences + code complet). `grow.rbxl` reste l'original :
+les sessions cloud ne livrent plus de place modifiée (règle de l'utilisateur, voir `CLAUDE.md`).
 
 **9 scripts modifiés, rien d'autre.** Vérifié : seuls les 3 blocs « Source » du fichier changent ; objets (66 454),
 animations (AnimationId) et les 47 autres scripts (archives comprises) sont identiques octet pour octet.
@@ -34,6 +34,19 @@ animations (AnimationId) et les 47 autres scripts (archives comprises) sont iden
 10. **R15Characters** : les animations de l'avatar sont mises à 0 dans sa description, sinon l'apparence appliquée
     après coup écrasait `AnimationDefaults` (idle privé qui ne charge pas). Apparence lue une fois par joueur.
 11. Commentaires : `AnimationClient` (n'existe pas) → `WeaponAnimations`.
+
+## Animations de combat façon vidéo « Sword Combat 2 » (2e série, choix de l'utilisateur)
+
+12. **Traînée blanche** : `WeaponAnimations` règle `CombatTrail` (croissant blanc → bleuté, Lifetime 0,22, LightEmission 1,
+    Brightness 2, s'affine vers la queue) et l'allume pendant le vrai passage de la lame (`Anim.strikeWindow`).
+13. **Petit pas en avant** pendant la frappe (`CombatInput.lunge`) : 0,12 s à 20 studs/s (≈ 2,4 studs) pour les coups 1 à 3,
+    0,14 s à 30 pour le 4e, 0,16 s à 34 pour le lourd ; seulement au sol, jamais à travers un mur ou un personnage.
+14. **Coups secs** : dans `ServantAnimations.clipPose`, le passage vers une pose de frappe (et réactions, esquives,
+    déviation) part d'un coup et freine (courbe cubique) ; armé et retour en garde restent doux. Lissage pendant un
+    geste plus court (50 au lieu de 32).
+15. **Plus de saut de pose** : chaque geste part de la pose réellement affichée (`r.from` dans `WeaponAnimations`),
+    par exemple le 2e coup lancé après le retour en garde.
+Rythme des combos et dégâts inchangés. Pas choisi pour l'instant : garde basse, 4e coup en tourbillon.
 
 ## À tester (Play, puis test à 2 joueurs)
 

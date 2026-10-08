@@ -21,9 +21,17 @@ local function rigOf(c)
  for _,name in Anim.JOINTS do if not joints[name]then return end end
  local r={joints=joints,base={},cur={},phase=0,weight=0,aim=0};rigs[c]=r;return r
 end
+-- Look de la traînée (vidéo « Sword Combat 2 ») : croissant blanc au cœur, bleuté vers la queue, qui s'affine en s'effaçant
+local TRAIL_STYLE={Lifetime=.22,LightEmission=1,Brightness=2,
+ Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(255,255,255)),ColorSequenceKeypoint.new(.4,Color3.fromRGB(175,220,255)),ColorSequenceKeypoint.new(1,Color3.fromRGB(125,135,255))}),
+ Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(.5,.3),NumberSequenceKeypoint.new(1,1)}),
+ WidthScale=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(1,.15)})}
+local styled=setmetatable({},{__mode="k"})
 local function trail(tool,on)
  local h=tool and tool:FindFirstChild("Handle");local t=h and h:FindFirstChild("CombatTrail")
- if t then t.Enabled=on end
+ if not t then return end
+ if not styled[t]then styled[t]=true;for k,v in TRAIL_STYLE do t[k]=v end end
+ t.Enabled=on
 end
 RunService.PreAnimation:Connect(function()
  for c,r in rigs do
@@ -50,6 +58,8 @@ local function update(c,player,dt,now)
  end
  local pose,offset,upper
  if t0 and act then pose,offset,upper=Anim.clipPose(act,now-t0)end
+ -- Nouveau geste : il partira de la pose affichée à cet instant (pas de saut quand un coup suit la garde)
+ if pose and(act~=r.clipAct or t0~=r.clipT0)then r.clipAct,r.clipT0,r.from=act,t0,table.clone(r.cur)end
  local reaction=pose and (act=="Touche"or act=="Projete"or act=="GardeBrisee")
  if tool~=r.tool then trail(r.tool,false);r.tool=tool;r.aim=0 end
  local active=enabled and(tool or reaction)
@@ -69,8 +79,9 @@ local function update(c,player,dt,now)
   end
   local attacking=pose and(act:sub(1,3)=="M1_"or act=="Lourd"or act=="ContreFrappe")
   local elapsed=t0 and now-t0 or math.huge
-  local hit=act=="Lourd"and .55 or act=="M1_4"and .26 or act=="ContreFrappe"and .09 or .18
-  trail(tool,attacking and elapsed>hit-.07 and elapsed<hit+.12 or false)
+  -- Traînée allumée pendant le passage de la lame (armé → frappe), puis elle s'efface seule (Lifetime)
+  local s0,s1;if attacking then s0,s1=Anim.strikeWindow(act)end
+  trail(tool,s0~=nil and elapsed>s0-.02 and elapsed<s1+.08)
   if pose then
    for j,cf in pose do if speed<2 or Anim.UPPER[j]or not upper and act:sub(1,4)=="Esq_"then target[j]=cf end end
    if speed<2 or act:sub(1,4)=="Esq_"then off=offset end
@@ -94,7 +105,14 @@ local function update(c,player,dt,now)
  end
  if reaction then target=pose;off=offset end
  if target.Root then target.Root=CFrame.new(off)*target.Root end
- local k=1-math.exp(-dt*(pose and 32 or 18))
+ -- Premier passage du geste : fondu depuis la pose de départ réelle (voir r.from)
+ if pose and r.from then
+  local first=Anim.CLIPS[act].keys[2][1]
+  local a=math.clamp((now-t0)/math.max(first,1e-3),0,1);a=a*a*(3-2*a)
+  if a<1 then for j,cf in target do local from=r.from[j];if from then target[j]=from:Lerp(cf,a)end end end
+ end
+ -- Lissage court pendant un geste (coups secs), plus doux le reste du temps
+ local k=1-math.exp(-dt*(pose and 50 or 18))
  for _,name in Anim.JOINTS do
   local joint=r.joints[name];local base=joint.Transform;r.base[name]=base
   local goal=target[name]or base

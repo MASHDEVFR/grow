@@ -1,51 +1,55 @@
 # Pour Codex : 9 scripts à mettre à jour dans Grow a Monster
 
-Préparé par Claude (session cloud du 8 octobre 2026, sans accès à Roblox Studio).
-Base : `grow.rbxl` du 8/10 (ta version avec combo de 4 coups, garde, parade, contre, esquive, arc main gauche).
+Préparé par Claude (session cloud, sans accès à Roblox Studio). **Ce fichier remplace tout ancien `POUR_CODEX.md`** :
+il contient la première série de corrections ET les animations de combat façon vidéo « Sword Combat 2 ».
+Base : `grow.rbxl` du 8/10 (ta version : combo de 4 coups, garde, parade, contre, esquive, arc main gauche).
 
 ## Ce que je te demande
 
 1. Fais une sauvegarde de la place dans `D:\GROW A MONSTER\backups\` (comme d'habitude).
-2. Pour chacun des 9 scripts ci-dessous, ouvre-le dans Studio (chemin Explorer indiqué).
-   - S'il est **identique** à la version d'origine (= le code avant les lignes `+` des différences), remplace
-     **tout** son contenu par le « Nouveau code complet ».
-   - S'il a **changé depuis** (tu l'as modifié après le 8/10 20 h 28), applique seulement les **différences** à la main.
-3. Ne touche à rien d'autre (aucun objet, aucune animation).
-4. Lance un Play et vérifie la console (aucune erreur), puis teste :
-   - épée : 4 coups enchaînés, lourd (T), contre (F), esquive (Q) dans les 4 directions, garde (clic droit) tenue pendant un coup ;
+2. Pour chacun des 9 scripts ci-dessous (chemin Explorer indiqué) :
+   - s'il est identique à la version d'origine (le code sans les lignes `+` des différences) ou à la version d'un ancien
+     `POUR_CODEX.md` → remplace **tout** son contenu par le « Nouveau code complet » ;
+   - s'il a été modifié autrement depuis → applique seulement les **différences**, à la main.
+3. Ne touche à rien d'autre (aucun objet, aucune propriété, aucune animation) : la traînée est réglée par script.
+4. Play, console sans erreur, puis teste :
+   - épée : 4 coups enchaînés → traînée blanche en croissant, petit pas en avant à chaque coup (plus long au 4e et au lourd),
+     coups secs puis retour doux en garde, aucun saut de pose entre deux coups ;
+   - lourd (T), contre (F), esquive (Q) dans les 4 directions, garde (clic droit) tenue pendant un coup ;
+   - le pas en avant ne fait pas traverser `Map.JoueurTest` ni un mur ;
    - arc : marcher sans viser (bras qui balancent), viser en marchant (pas de tremblement), tirer sur `Map.JoueurTest` ;
-   - si possible à 2 joueurs : une flèche ne blesse pas un coéquipier, personne n'est touché dans un camp (|z| > 400).
+   - si possible à 2 joueurs : une flèche ne blesse pas un coéquipier ; personne n'est touché dans un camp (|z| > 400).
 5. Note le changement dans `CLAUDE.md` / `PLAN.md`, puis Ctrl+S.
 
 ## Résumé des changements
 
-- `StarterPack.EpeeTest.CombatInput` (LocalScript) : le geste part tout de suite (prédiction) ; le bond d'esquive est joué ici
+- `StarterPack.EpeeTest.CombatInput` (LocalScript) : le geste part tout de suite (prédiction) ; petit pas en avant à chaque coup ; le bond d'esquive est joué ici
+- `StarterPlayer.StarterPlayerScripts.WeaponAnimations` (LocalScript) : traînée blanche façon vidéo ; chaque geste part de la pose actuelle ; coups moins amortis ; joue la prédiction ; arc naturel sans viser
+- `ReplicatedStorage.ServantAnimations` (ModuleScript) : coups secs (frappe qui part d'un coup) ; strikeWindow() ; predict() retient le dernier geste serveur
 - `StarterPack.EpeeTest.EpeeCombatServer` (Script) : tampon de clic 0,15 s, garde tenue relevée à la fin du geste, plus de bond côté serveur
-- `StarterPlayer.StarterPlayerScripts.WeaponAnimations` (LocalScript) : joue la prédiction ; arc : haut du corps naturel sans viser
-- `ReplicatedStorage.ServantAnimations` (ModuleScript) : predict() retient le dernier geste serveur (seen) ; commentaire corrigé
 - `ServerScriptService.GrowCombat` (ModuleScript) : StunEndT (heure serveur) ; posture récupérée pour tous ; commentaires corrigés
 - `StarterPack.Arc.BowServer` (Script) : flèches via Combat.damageTarget (pas de tir allié, pas de dégâts dans les camps) ; flèche nettoyée
 - `StarterPlayer.StarterPlayerScripts.BodyMotion` (LocalScript) : retour en douceur en sortant une arme ; s'adapte à l'apparence de l'avatar
 - `StarterPlayer.StarterPlayerScripts.CameraLock` (LocalScript) : ne force plus AutoRotate à chaque image (tremblement en visant à l'arc)
 - `ServerScriptService.R15Characters` (Script) : animations de l'avatar mises à 0 (gardent AnimationDefaults) ; apparence lue une fois
 
-Pourquoi en bref : le joueur attendait l'aller-retour réseau avant de voir son coup (l'armé était sauté en ligne) ;
-l'esquive partait en retard ; des clics étaient perdus ; les flèches ignoraient les règles du combat ;
-CameraLock et l'arc se battaient pour `AutoRotate` ; BodyMotion faisait un à-coup en sortant une arme.
-Le serveur reste seul juge des dégâts. Le client lit le nouvel attribut `StunEndT` (heure serveur) pour ne pas
-prédire un geste pendant un étourdissement.
+Pourquoi en bref : le joueur attendait l'aller-retour réseau avant de voir son coup ; l'esquive partait en retard ;
+des clics étaient perdus ; les flèches ignoraient les règles du combat ; CameraLock et l'arc se battaient pour
+`AutoRotate` ; BodyMotion faisait un à-coup en sortant une arme. Animations (choix de l'utilisateur d'après la vidéo) :
+traînée blanche, petit pas en avant, coups secs. Rythme des combos et dégâts inchangés ; le serveur reste seul juge
+des dégâts. Le client lit le nouvel attribut `StunEndT` (heure serveur) pour ne pas prédire un geste pendant un étourdissement.
 
 
 ---
 
 ## 1. `StarterPack.EpeeTest.CombatInput` (LocalScript)
 
-Le geste part tout de suite (prédiction) ; le bond d'esquive est joué ici.
+Le geste part tout de suite (prédiction) ; petit pas en avant à chaque coup ; le bond d'esquive est joué ici.
 
 ### Différences (`-` = ancien, `+` = nouveau)
 
 ```diff
-@@ -3,6 +3,64 @@ local CAS=game:GetService("ContextActionService")
+@@ -3,6 +3,84 @@ local CAS=game:GetService("ContextActionService")
  local UIS=game:GetService("UserInputService")
  local Players=game:GetService("Players")
 +local Anim=require(game.ReplicatedStorage:WaitForChild("ServantAnimations"))
@@ -54,7 +58,9 @@ Le geste part tout de suite (prédiction) ; le bond d'esquive est joué ici.
 +-- Prédiction : le joueur voit son propre geste tout de suite, sans attendre l'aller-retour réseau.
 +-- Même calendrier que EpeeCombatServer, qui reste seul juge des dégâts ; WeaponAnimations joue la prédiction.
 +local BUFFER=.15
-+local DASH_TIME,DASH_SPEED,DASH_REACH=.18,75,14
++local DASH_TIME,DASH_SPEED=.18,75
++-- Petit pas en avant pendant la frappe (vidéo « Sword Combat 2 ») : { durée (s), vitesse (studs/s) }
++local LUNGE={M1_1={.12,20},M1_2={.12,20},M1_3={.12,20},M1_4={.14,30},Lourd={.16,34}}
 +local nextAttack,lastAttack,combo=0,-math.huge,0
 +local nextDash,nextCounter=0,0
 +local queued=false
@@ -67,6 +73,35 @@ Le geste part tout de suite (prédiction) ; le bond d'esquive est joué ici.
 +local function dashName(root,dir)
 + local f,r=dir:Dot(root.CFrame.LookVector),dir:Dot(root.CFrame.RightVector)
 + return "Esq_"..(math.abs(f)>=math.abs(r)and(f>=0 and "Avant"or"Arriere")or(r>=0 and"Droite"or"Gauche"))
++end
++-- Pousse son propre personnage (le client possède sa physique, donc sans délai), en s'arrêtant
++-- `margin` studs avant un mur ou un autre personnage ; buissons et volumes invisibles ne comptent pas.
++local function push(c,root,dir,speed,duration,margin)
++ local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude
++ params.FilterDescendantsInstances={c};params.RespectCanCollide=true
++ local wall=workspace:Raycast(root.Position,dir*(speed*duration+margin),params)
++ if wall then speed=math.max(0,(wall.Distance-margin)/duration)end
++ if speed<=0 then return end
++ local attachment=Instance.new("Attachment");attachment.Parent=root
++ local velocity=Instance.new("LinearVelocity");velocity.Attachment0=attachment
++ velocity.VelocityConstraintMode=Enum.VelocityConstraintMode.Plane
++ velocity.PrimaryTangentAxis=Vector3.xAxis;velocity.SecondaryTangentAxis=Vector3.zAxis
++ velocity.PlaneVelocity=Vector2.new(dir.X,dir.Z)*speed;velocity.MaxForce=100000;velocity.Parent=root
++ task.delay(duration,function()
++  velocity:Destroy();attachment:Destroy()
++  if root.Parent then local v=root.AssemblyLinearVelocity;root.AssemblyLinearVelocity=Vector3.new(0,v.Y,0)end
++ end)
++end
++local function lunge(c,act)
++ local s0=Anim.strikeWindow(act);local step=LUNGE[act];local guess=Anim.predicted[c]
++ if not s0 or not step then return end
++ task.delay(s0,function()
++  -- seulement si le geste a bien lieu (pas remplacé par un coup reçu) et les pieds au sol
++  local root=c:FindFirstChild("HumanoidRootPart");local h=c:FindFirstChildOfClass("Humanoid")
++  if Anim.predicted[c]~=guess or not ready(c)or not root or root.Anchored or not h or h.FloorMaterial==Enum.Material.Air then return end
++  local look=root.CFrame.LookVector;local dir=Vector3.new(look.X,0,look.Z)
++  if dir.Magnitude>.01 then push(c,root,dir.Unit,step[2],step[1],2.5)end
++ end)
 +end
 +local function predictAttack(heavy)
 + local c=Players.LocalPlayer.Character;local now=os.clock()
@@ -82,6 +117,7 @@ Le geste part tout de suite (prédiction) ; le bond d'esquive est joué ici.
 + local act=heavy and "Lourd"or "M1_"..combo
 + nextAttack=now+Anim.CLIPS[act].length
 + Anim.predict(c,act)
++ lunge(c,act)
 +end
 +local function predictCounter(c)
 + local now=os.clock()
@@ -95,23 +131,11 @@ Le geste part tout de suite (prédiction) ; le bond d'esquive est joué ici.
 + if not ready(c)or now<nextDash or root.Anchored then return end
 + nextDash=now+1.2;nextAttack=math.max(nextAttack,now+.32)
 + Anim.predict(c,dashName(root,dir))
-+ local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude
-+ params.FilterDescendantsInstances={c};params.RespectCanCollide=true -- buissons et volumes invisibles n'arrêtent pas le bond
-+ local wall=workspace:Raycast(root.Position,dir*DASH_REACH,params)
-+ local speed=wall and math.max(0,(wall.Distance-2)/DASH_TIME)or DASH_SPEED
-+ local attachment=Instance.new("Attachment");attachment.Parent=root
-+ local velocity=Instance.new("LinearVelocity");velocity.Attachment0=attachment
-+ velocity.VelocityConstraintMode=Enum.VelocityConstraintMode.Plane
-+ velocity.PrimaryTangentAxis=Vector3.xAxis;velocity.SecondaryTangentAxis=Vector3.zAxis
-+ velocity.PlaneVelocity=Vector2.new(dir.X,dir.Z)*speed;velocity.MaxForce=100000;velocity.Parent=root
-+ task.delay(DASH_TIME,function()
-+  velocity:Destroy();attachment:Destroy()
-+  if root.Parent then local v=root.AssemblyLinearVelocity;root.AssemblyLinearVelocity=Vector3.new(0,v.Y,0)end
-+ end)
++ push(c,root,dir,DASH_SPEED,DASH_TIME,2)
 +end
  local function action(name,state)
   if state~=Enum.UserInputState.Begin then
-@@ -13,10 +71,14 @@ local function action(name,state)
+@@ -13,10 +91,14 @@ local function action(name,state)
   local root=c and c:FindFirstChild("HumanoidRootPart")
   if not root then return Enum.ContextActionResult.Pass end
 - if name=="GrowBlock"then Request:FireServer("Block",true)
@@ -129,13 +153,13 @@ Le geste part tout de suite (prédiction) ; le bond d'esquive est joué ici.
 + else Request:FireServer("Counter");predictCounter(c)end
   return Enum.ContextActionResult.Sink
  end
-@@ -27,4 +89,5 @@ local bindings={
+@@ -27,4 +109,5 @@ local bindings={
   {"GrowDash","Esquive",Enum.KeyCode.Q,Enum.KeyCode.ButtonR1},
  }
 +Tool.Activated:Connect(function()predictAttack(false)end)
  Tool.Equipped:Connect(function()
   for i,b in bindings do
-@@ -35,4 +98,5 @@ end)
+@@ -35,4 +118,5 @@ end)
  local function cleanup()
   blockOff();for _,b in bindings do CAS:UnbindAction(b[1])end
 + local c=Players.LocalPlayer.Character;if c then Anim.predicted[c]=nil end
@@ -155,7 +179,9 @@ local Request=Tool:WaitForChild("CombatRequest")
 -- Prédiction : le joueur voit son propre geste tout de suite, sans attendre l'aller-retour réseau.
 -- Même calendrier que EpeeCombatServer, qui reste seul juge des dégâts ; WeaponAnimations joue la prédiction.
 local BUFFER=.15
-local DASH_TIME,DASH_SPEED,DASH_REACH=.18,75,14
+local DASH_TIME,DASH_SPEED=.18,75
+-- Petit pas en avant pendant la frappe (vidéo « Sword Combat 2 ») : { durée (s), vitesse (studs/s) }
+local LUNGE={M1_1={.12,20},M1_2={.12,20},M1_3={.12,20},M1_4={.14,30},Lourd={.16,34}}
 local nextAttack,lastAttack,combo=0,-math.huge,0
 local nextDash,nextCounter=0,0
 local queued=false
@@ -168,6 +194,35 @@ end
 local function dashName(root,dir)
  local f,r=dir:Dot(root.CFrame.LookVector),dir:Dot(root.CFrame.RightVector)
  return "Esq_"..(math.abs(f)>=math.abs(r)and(f>=0 and "Avant"or"Arriere")or(r>=0 and"Droite"or"Gauche"))
+end
+-- Pousse son propre personnage (le client possède sa physique, donc sans délai), en s'arrêtant
+-- `margin` studs avant un mur ou un autre personnage ; buissons et volumes invisibles ne comptent pas.
+local function push(c,root,dir,speed,duration,margin)
+ local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude
+ params.FilterDescendantsInstances={c};params.RespectCanCollide=true
+ local wall=workspace:Raycast(root.Position,dir*(speed*duration+margin),params)
+ if wall then speed=math.max(0,(wall.Distance-margin)/duration)end
+ if speed<=0 then return end
+ local attachment=Instance.new("Attachment");attachment.Parent=root
+ local velocity=Instance.new("LinearVelocity");velocity.Attachment0=attachment
+ velocity.VelocityConstraintMode=Enum.VelocityConstraintMode.Plane
+ velocity.PrimaryTangentAxis=Vector3.xAxis;velocity.SecondaryTangentAxis=Vector3.zAxis
+ velocity.PlaneVelocity=Vector2.new(dir.X,dir.Z)*speed;velocity.MaxForce=100000;velocity.Parent=root
+ task.delay(duration,function()
+  velocity:Destroy();attachment:Destroy()
+  if root.Parent then local v=root.AssemblyLinearVelocity;root.AssemblyLinearVelocity=Vector3.new(0,v.Y,0)end
+ end)
+end
+local function lunge(c,act)
+ local s0=Anim.strikeWindow(act);local step=LUNGE[act];local guess=Anim.predicted[c]
+ if not s0 or not step then return end
+ task.delay(s0,function()
+  -- seulement si le geste a bien lieu (pas remplacé par un coup reçu) et les pieds au sol
+  local root=c:FindFirstChild("HumanoidRootPart");local h=c:FindFirstChildOfClass("Humanoid")
+  if Anim.predicted[c]~=guess or not ready(c)or not root or root.Anchored or not h or h.FloorMaterial==Enum.Material.Air then return end
+  local look=root.CFrame.LookVector;local dir=Vector3.new(look.X,0,look.Z)
+  if dir.Magnitude>.01 then push(c,root,dir.Unit,step[2],step[1],2.5)end
+ end)
 end
 local function predictAttack(heavy)
  local c=Players.LocalPlayer.Character;local now=os.clock()
@@ -183,6 +238,7 @@ local function predictAttack(heavy)
  local act=heavy and "Lourd"or "M1_"..combo
  nextAttack=now+Anim.CLIPS[act].length
  Anim.predict(c,act)
+ lunge(c,act)
 end
 local function predictCounter(c)
  local now=os.clock()
@@ -196,19 +252,7 @@ local function dash(c,root,dir)
  if not ready(c)or now<nextDash or root.Anchored then return end
  nextDash=now+1.2;nextAttack=math.max(nextAttack,now+.32)
  Anim.predict(c,dashName(root,dir))
- local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude
- params.FilterDescendantsInstances={c};params.RespectCanCollide=true -- buissons et volumes invisibles n'arrêtent pas le bond
- local wall=workspace:Raycast(root.Position,dir*DASH_REACH,params)
- local speed=wall and math.max(0,(wall.Distance-2)/DASH_TIME)or DASH_SPEED
- local attachment=Instance.new("Attachment");attachment.Parent=root
- local velocity=Instance.new("LinearVelocity");velocity.Attachment0=attachment
- velocity.VelocityConstraintMode=Enum.VelocityConstraintMode.Plane
- velocity.PrimaryTangentAxis=Vector3.xAxis;velocity.SecondaryTangentAxis=Vector3.zAxis
- velocity.PlaneVelocity=Vector2.new(dir.X,dir.Z)*speed;velocity.MaxForce=100000;velocity.Parent=root
- task.delay(DASH_TIME,function()
-  velocity:Destroy();attachment:Destroy()
-  if root.Parent then local v=root.AssemblyLinearVelocity;root.AssemblyLinearVelocity=Vector3.new(0,v.Y,0)end
- end)
+ push(c,root,dir,DASH_SPEED,DASH_TIME,2)
 end
 local function action(name,state)
  if state~=Enum.UserInputState.Begin then
@@ -255,7 +299,504 @@ Tool.Destroying:Connect(cleanup)
 
 ---
 
-## 2. `StarterPack.EpeeTest.EpeeCombatServer` (Script)
+## 2. `StarterPlayer.StarterPlayerScripts.WeaponAnimations` (LocalScript)
+
+Traînée blanche façon vidéo ; chaque geste part de la pose actuelle ; coups moins amortis ; joue la prédiction ; arc naturel sans viser.
+
+### Différences (`-` = ancien, `+` = nouveau)
+
+```diff
+@@ -22,7 +22,15 @@ local function rigOf(c)
+  local r={joints=joints,base={},cur={},phase=0,weight=0,aim=0};rigs[c]=r;return r
+ end
++-- Look de la traînée (vidéo « Sword Combat 2 ») : croissant blanc au cœur, bleuté vers la queue, qui s'affine en s'effaçant
++local TRAIL_STYLE={Lifetime=.22,LightEmission=1,Brightness=2,
++ Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(255,255,255)),ColorSequenceKeypoint.new(.4,Color3.fromRGB(175,220,255)),ColorSequenceKeypoint.new(1,Color3.fromRGB(125,135,255))}),
++ Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(.5,.3),NumberSequenceKeypoint.new(1,1)}),
++ WidthScale=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(1,.15)})}
++local styled=setmetatable({},{__mode="k"})
+ local function trail(tool,on)
+  local h=tool and tool:FindFirstChild("Handle");local t=h and h:FindFirstChild("CombatTrail")
+- if t then t.Enabled=on end
++ if not t then return end
++ if not styled[t]then styled[t]=true;for k,v in TRAIL_STYLE do t[k]=v end end
++ t.Enabled=on
+ end
+ RunService.PreAnimation:Connect(function()
+@@ -30,5 +38,5 @@ RunService.PreAnimation:Connect(function()
+   for name,cf in r.base do if r.joints[name].Parent then r.joints[name].Transform=cf end end
+   table.clear(r.base)
+-  if not c.Parent then trail(r.tool,false);rigs[c]=nil end
++  if not c.Parent then trail(r.tool,false);rigs[c]=nil;Anim.predicted[c]=nil end
+  end
+ end)
+@@ -42,6 +50,15 @@ local function update(c,player,dt,now)
+  if not enabled then tool=nil end
+  local act=c:GetAttribute("Act");local t0=c:GetAttribute("ActT")
++ -- Son propre geste prédit (CombatInput) passe avant celui du serveur, sauf si le serveur a décidé autre chose depuis
++ local guess=Anim.predicted[c]
++ if guess then
++  local clip=Anim.CLIPS[guess.act]
++  if not clip or now-guess.t>=clip.length or(t0~=guess.seen and act~=guess.act)then Anim.predicted[c]=nil
++  else act,t0=guess.act,guess.t end
++ end
+  local pose,offset,upper
+  if t0 and act then pose,offset,upper=Anim.clipPose(act,now-t0)end
++ -- Nouveau geste : il partira de la pose affichée à cet instant (pas de saut quand un coup suit la garde)
++ if pose and(act~=r.clipAct or t0~=r.clipT0)then r.clipAct,r.clipT0,r.from=act,t0,table.clone(r.cur)end
+  local reaction=pose and (act=="Touche"or act=="Projete"or act=="GardeBrisee")
+  if tool~=r.tool then trail(r.tool,false);r.tool=tool;r.aim=0 end
+@@ -63,6 +80,7 @@ local function update(c,player,dt,now)
+   local attacking=pose and(act:sub(1,3)=="M1_"or act=="Lourd"or act=="ContreFrappe")
+   local elapsed=t0 and now-t0 or math.huge
+-  local hit=act=="Lourd"and .55 or act=="M1_4"and .26 or act=="ContreFrappe"and .09 or .18
+-  trail(tool,attacking and elapsed>hit-.07 and elapsed<hit+.12 or false)
++  -- Traînée allumée pendant le passage de la lame (armé → frappe), puis elle s'efface seule (Lifetime)
++  local s0,s1;if attacking then s0,s1=Anim.strikeWindow(act)end
++  trail(tool,s0~=nil and elapsed>s0-.02 and elapsed<s1+.08)
+   if pose then
+    for j,cf in pose do if speed<2 or Anim.UPPER[j]or not upper and act:sub(1,4)=="Esq_"then target[j]=cf end end
+@@ -73,18 +91,27 @@ local function update(c,player,dt,now)
+   local aim=tool:GetAttribute("Aiming")or now<(tool:GetAttribute("DrawUntil")or 0)or elapsed<.45
+   r.aim+=((aim and 1 or 0)-r.aim)*(1-math.exp(-16*dt))
+-  for j in Anim.UPPER do target[j]=CFrame.identity:Lerp(bowPose[j]or CFrame.identity,r.aim)end
++  -- Sans viser, le haut du corps garde la marche normale (bras qui balancent) au lieu d'être figé
++  for j in Anim.UPPER do local base=r.joints[j].Transform;target[j]=base:Lerp(bowPose[j]or base,r.aim)end
+   target.LeftShoulder=CFrame.Angles(math.rad(20),0,math.rad(-12)):Lerp(bowPose.LeftShoulder,r.aim)
+   local release=math.clamp(1-elapsed/.25,0,1)
+   target.RightElbow=target.RightElbow*CFrame.Angles(math.rad(-25*release),0,0)
+-  local middle=tool.BowHandle:FindFirstChild("StringMiddle");local hand=c:FindFirstChild("RightHand")
++  local handle=tool:FindFirstChild("BowHandle")
++  local middle=handle and handle:FindFirstChild("StringMiddle");local hand=c:FindFirstChild("RightHand")
+   if middle and hand then
+    local grip=hand:FindFirstChild("RightGripAttachment")
+-   middle.Position=Vector3.new(-1.47,0,0):Lerp(tool.BowHandle.CFrame:PointToObjectSpace(grip and grip.WorldPosition or hand.Position),r.aim*(1-release))
+-   tool.BowHandle.NockedArrow.Enabled=r.aim>.1 and elapsed>.15
++   middle.Position=Vector3.new(-1.47,0,0):Lerp(handle.CFrame:PointToObjectSpace(grip and grip.WorldPosition or hand.Position),r.aim*(1-release))
++   local nocked=handle:FindFirstChild("NockedArrow");if nocked then nocked.Enabled=r.aim>.1 and elapsed>.15 end
+   end
+  end
+  if reaction then target=pose;off=offset end
+  if target.Root then target.Root=CFrame.new(off)*target.Root end
+- local k=1-math.exp(-dt*(pose and 32 or 18))
++ -- Premier passage du geste : fondu depuis la pose de départ réelle (voir r.from)
++ if pose and r.from then
++  local first=Anim.CLIPS[act].keys[2][1]
++  local a=math.clamp((now-t0)/math.max(first,1e-3),0,1);a=a*a*(3-2*a)
++  if a<1 then for j,cf in target do local from=r.from[j];if from then target[j]=from:Lerp(cf,a)end end end
++ end
++ -- Lissage court pendant un geste (coups secs), plus doux le reste du temps
++ local k=1-math.exp(-dt*(pose and 50 or 18))
+  for _,name in Anim.JOINTS do
+   local joint=r.joints[name];local base=joint.Transform;r.base[name]=base
+```
+
+### Nouveau code complet
+
+```lua
+-- Place1 poses and locomotion, adapted to Grow tools and both R15 joint types.
+local Players=game:GetService("Players")
+local RunService=game:GetService("RunService")
+local Anim=require(game.ReplicatedStorage:WaitForChild("ServantAnimations"))
+local rigs={}
+-- The source draw pose was calibrated on Saber; fit the draw hand to Grow's avatar.
+local bowPose=table.clone(Anim.POSES.TIR[1])
+bowPose.RightShoulder=CFrame.Angles(math.rad(40),math.rad(40),math.rad(50))
+bowPose.RightElbow=CFrame.Angles(math.rad(115),0,0)
+local function rigOf(c)
+ if rigs[c]then
+  local intact=true
+  for _,j in rigs[c].joints do if not j:IsDescendantOf(c)then intact=false;break end end
+  if intact then return rigs[c]end
+  rigs[c]=nil
+ end
+ local joints={}
+ for _,j in c:GetDescendants()do
+  if j:IsA("Motor6D")or j:IsA("AnimationConstraint")then joints[j.Name]=j end
+ end
+ for _,name in Anim.JOINTS do if not joints[name]then return end end
+ local r={joints=joints,base={},cur={},phase=0,weight=0,aim=0};rigs[c]=r;return r
+end
+-- Look de la traînée (vidéo « Sword Combat 2 ») : croissant blanc au cœur, bleuté vers la queue, qui s'affine en s'effaçant
+local TRAIL_STYLE={Lifetime=.22,LightEmission=1,Brightness=2,
+ Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(255,255,255)),ColorSequenceKeypoint.new(.4,Color3.fromRGB(175,220,255)),ColorSequenceKeypoint.new(1,Color3.fromRGB(125,135,255))}),
+ Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(.5,.3),NumberSequenceKeypoint.new(1,1)}),
+ WidthScale=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(1,.15)})}
+local styled=setmetatable({},{__mode="k"})
+local function trail(tool,on)
+ local h=tool and tool:FindFirstChild("Handle");local t=h and h:FindFirstChild("CombatTrail")
+ if not t then return end
+ if not styled[t]then styled[t]=true;for k,v in TRAIL_STYLE do t[k]=v end end
+ t.Enabled=on
+end
+RunService.PreAnimation:Connect(function()
+ for c,r in rigs do
+  for name,cf in r.base do if r.joints[name].Parent then r.joints[name].Transform=cf end end
+  table.clear(r.base)
+  if not c.Parent then trail(r.tool,false);rigs[c]=nil;Anim.predicted[c]=nil end
+ end
+end)
+local function update(c,player,dt,now)
+ local h=c:FindFirstChildOfClass("Humanoid");local root=c:FindFirstChild("HumanoidRootPart")
+ if not h or not root then return end
+ local r=rigOf(c);if not r then return end
+ local tool=c:FindFirstChildOfClass("Tool")
+ if tool and tool.Name~="EpeeTest"and tool.Name~="Arc"then tool=nil end
+ local enabled=h.Health>0 and not h.Sit and h:GetState()~=Enum.HumanoidStateType.Swimming
+ if not enabled then tool=nil end
+ local act=c:GetAttribute("Act");local t0=c:GetAttribute("ActT")
+ -- Son propre geste prédit (CombatInput) passe avant celui du serveur, sauf si le serveur a décidé autre chose depuis
+ local guess=Anim.predicted[c]
+ if guess then
+  local clip=Anim.CLIPS[guess.act]
+  if not clip or now-guess.t>=clip.length or(t0~=guess.seen and act~=guess.act)then Anim.predicted[c]=nil
+  else act,t0=guess.act,guess.t end
+ end
+ local pose,offset,upper
+ if t0 and act then pose,offset,upper=Anim.clipPose(act,now-t0)end
+ -- Nouveau geste : il partira de la pose affichée à cet instant (pas de saut quand un coup suit la garde)
+ if pose and(act~=r.clipAct or t0~=r.clipT0)then r.clipAct,r.clipT0,r.from=act,t0,table.clone(r.cur)end
+ local reaction=pose and (act=="Touche"or act=="Projete"or act=="GardeBrisee")
+ if tool~=r.tool then trail(r.tool,false);r.tool=tool;r.aim=0 end
+ local active=enabled and(tool or reaction)
+ r.weight=math.clamp(r.weight+(active and 1 or -1)*dt/ .15,0,1)
+ if r.weight==0 then table.clear(r.cur);return end
+ local target={};local off=Vector3.zero
+ if tool and tool.Name=="EpeeTest"then
+  local vel=root.AssemblyLinearVelocity*Vector3.new(1,0,1);local speed=vel.Magnitude
+  local dir=Vector2.new(vel:Dot(root.CFrame.RightVector),vel:Dot(root.CFrame.LookVector))
+  if speed>.1 then dir/=speed end
+  local sprint=player and player:GetAttribute("SprintActif")and speed>12
+  r.phase+=dt*speed*(sprint and .42 or .55)
+  target,off=Anim.locomotion(r,dir,speed,sprint,h.FloorMaterial==Enum.Material.Air,now)
+  if c:GetAttribute("Blocking")then
+   for j,cf in Anim.POSES.BLOC[1]do if speed<2 or Anim.UPPER[j]then target[j]=cf end end
+   if speed<2 then off=Anim.POSES.BLOC[2]end
+  end
+  local attacking=pose and(act:sub(1,3)=="M1_"or act=="Lourd"or act=="ContreFrappe")
+  local elapsed=t0 and now-t0 or math.huge
+  -- Traînée allumée pendant le passage de la lame (armé → frappe), puis elle s'efface seule (Lifetime)
+  local s0,s1;if attacking then s0,s1=Anim.strikeWindow(act)end
+  trail(tool,s0~=nil and elapsed>s0-.02 and elapsed<s1+.08)
+  if pose then
+   for j,cf in pose do if speed<2 or Anim.UPPER[j]or not upper and act:sub(1,4)=="Esq_"then target[j]=cf end end
+   if speed<2 or act:sub(1,4)=="Esq_"then off=offset end
+  end
+ elseif tool then
+  local shot=tool:GetAttribute("ShotAt");local elapsed=shot and now-shot or math.huge
+  local aim=tool:GetAttribute("Aiming")or now<(tool:GetAttribute("DrawUntil")or 0)or elapsed<.45
+  r.aim+=((aim and 1 or 0)-r.aim)*(1-math.exp(-16*dt))
+  -- Sans viser, le haut du corps garde la marche normale (bras qui balancent) au lieu d'être figé
+  for j in Anim.UPPER do local base=r.joints[j].Transform;target[j]=base:Lerp(bowPose[j]or base,r.aim)end
+  target.LeftShoulder=CFrame.Angles(math.rad(20),0,math.rad(-12)):Lerp(bowPose.LeftShoulder,r.aim)
+  local release=math.clamp(1-elapsed/.25,0,1)
+  target.RightElbow=target.RightElbow*CFrame.Angles(math.rad(-25*release),0,0)
+  local handle=tool:FindFirstChild("BowHandle")
+  local middle=handle and handle:FindFirstChild("StringMiddle");local hand=c:FindFirstChild("RightHand")
+  if middle and hand then
+   local grip=hand:FindFirstChild("RightGripAttachment")
+   middle.Position=Vector3.new(-1.47,0,0):Lerp(handle.CFrame:PointToObjectSpace(grip and grip.WorldPosition or hand.Position),r.aim*(1-release))
+   local nocked=handle:FindFirstChild("NockedArrow");if nocked then nocked.Enabled=r.aim>.1 and elapsed>.15 end
+  end
+ end
+ if reaction then target=pose;off=offset end
+ if target.Root then target.Root=CFrame.new(off)*target.Root end
+ -- Premier passage du geste : fondu depuis la pose de départ réelle (voir r.from)
+ if pose and r.from then
+  local first=Anim.CLIPS[act].keys[2][1]
+  local a=math.clamp((now-t0)/math.max(first,1e-3),0,1);a=a*a*(3-2*a)
+  if a<1 then for j,cf in target do local from=r.from[j];if from then target[j]=from:Lerp(cf,a)end end end
+ end
+ -- Lissage court pendant un geste (coups secs), plus doux le reste du temps
+ local k=1-math.exp(-dt*(pose and 50 or 18))
+ for _,name in Anim.JOINTS do
+  local joint=r.joints[name];local base=joint.Transform;r.base[name]=base
+  local goal=target[name]or base
+  local cur=(r.cur[name]or base):Lerp(goal,k);r.cur[name]=cur
+  joint.Transform=base:Lerp(cur,r.weight)
+ end
+end
+RunService.PreSimulation:Connect(function(dt)
+ local now=workspace:GetServerTimeNow()
+ for _,p in Players:GetPlayers()do if p.Character then update(p.Character,p,dt,now)end end
+ local map=workspace:FindFirstChild("Map");local dummy=map and map:FindFirstChild("JoueurTest")
+ if dummy then update(dummy,nil,dt,now)end
+end)
+assert(#Anim.JOINTS==15 and Anim.CLIPS.M1_4 and Anim.POSES.TIR,"Place1 animation contract")
+```
+
+
+---
+
+## 3. `ReplicatedStorage.ServantAnimations` (ModuleScript)
+
+Coups secs (frappe qui part d'un coup) ; strikeWindow() ; predict() retient le dernier geste serveur.
+
+### Différences (`-` = ancien, `+` = nouveau)
+
+```diff
+@@ -1,5 +1,5 @@
+ -- Animations des Servants façon VV: Ultimatum : garde, marche, sprint, combo de 4 coups, attaque lourde, blocage,
+ -- déviation, contre, esquives, réactions aux coups. Poses calculées (main, lame, pieds au sol) sur le modèle Saber
+--- avec ServerStorage.AtelierClaude.SolveurPoses. Lues par StarterPlayerScripts.AnimationClient.
++-- avec ServerStorage.AtelierClaude.SolveurPoses. Lues par StarterPlayerScripts.WeaponAnimations.
+ local Anim = {}
+ 
+@@ -109,4 +109,22 @@ Anim.ARCHER = { M1_1 = "Tir", M1_2 = "Tir", M1_3 = "Tir", M1_4 = "Tir" }
+ 
+ local function smooth(x) return x * x * (3 - 2 * x) end
++-- Coups secs (vidéo « Sword Combat 2 ») : la frappe part d'un coup puis freine. Armé et retour en garde restent doux.
++local function snap(x) return 1 - (1 - x) ^ 3 end
++local function isImpact(poseName)
++	return string.find(poseName, "FRAPPE", 1, true) ~= nil or string.sub(poseName, 1, 4) == "ESQ_"
++		or poseName == "TOUCHE" or poseName == "GARDE_BRISEE" or poseName == "DEVIATION"
++end
++
++-- Fenêtre de la frappe (début et fin du passage vers la première pose FRAPPE), en secondes ; nil sans frappe.
++-- Sert à la traînée de la lame et au petit pas en avant.
++function Anim.strikeWindow(name)
++	local c = Anim.CLIPS[name]
++	if not c then return nil end
++	for k = 2, #c.keys do
++		local a, b = c.keys[k - 1], c.keys[k]
++		if a[2] ~= b[2] and string.find(b[2], "FRAPPE", 1, true) then return a[1], b[1] end
++	end
++	return nil
++end
+ 
+ -- Pose d'un enchaînement au temps t (nil si terminé)
+@@ -120,5 +138,6 @@ function Anim.clipPose(name, t)
+ 	end
+ 	local a, b = keys[i], keys[i + 1]
+-	local x = smooth(math.clamp((t - a[1]) / math.max(1e-3, b[1] - a[1]), 0, 1))
++	local raw = math.clamp((t - a[1]) / math.max(1e-3, b[1] - a[1]), 0, 1)
++	local x = if a[2] ~= b[2] and isImpact(b[2]) then snap(raw) else smooth(raw)
+ 	local pa, pb = P[a[2]], P[b[2]]
+ 	local out = {}
+@@ -171,8 +190,10 @@ P.SPRINT_HAUT = { RightShoulder = A(-40, 80, 0), RightElbow = A(0), RightWrist =
+ 	LeftElbow = A(132), Waist = A(-5, 0, 0) }
+ 
+--- Prédiction locale : le joueur voit son propre geste sans attendre le serveur
++-- Prédiction locale : le joueur voit son propre geste sans attendre le serveur (appelée par CombatInput).
++-- seen = dernier geste serveur connu au moment de prédire : tout geste serveur plus récent et différent
++-- (coup reçu, geste refusé…) remplace la prédiction dans WeaponAnimations.
+ Anim.predicted = {}
+ function Anim.predict(character, act)
+-	Anim.predicted[character] = { act = act, t = workspace:GetServerTimeNow() }
++	Anim.predicted[character] = { act = act, t = workspace:GetServerTimeNow(), seen = character:GetAttribute("ActT") }
+ end
+ 
+```
+
+### Nouveau code complet
+
+```lua
+-- Animations des Servants façon VV: Ultimatum : garde, marche, sprint, combo de 4 coups, attaque lourde, blocage,
+-- déviation, contre, esquives, réactions aux coups. Poses calculées (main, lame, pieds au sol) sur le modèle Saber
+-- avec ServerStorage.AtelierClaude.SolveurPoses. Lues par StarterPlayerScripts.WeaponAnimations.
+local Anim = {}
+
+local function A(x, y, z) return CFrame.Angles(math.rad(x), math.rad(y or 0), math.rad(z or 0)) end
+local V = Vector3.new
+
+Anim.JOINTS = {"Root", "Waist", "Neck", "LeftShoulder", "RightShoulder", "LeftElbow", "RightElbow", "LeftWrist", "RightWrist",
+	"LeftHip", "RightHip", "LeftKnee", "RightKnee", "LeftAnkle", "RightAnkle"}
+Anim.UPPER = { Waist = true, Neck = true, LeftShoulder = true, RightShoulder = true, LeftElbow = true, RightElbow = true,
+	LeftWrist = true, RightWrist = true }
+
+-- Poses : { articulations, décalage du bassin (avant = Z négatif) }
+local P = {}
+local function pose(name, root, waist, offset, joints)
+	joints.Root, joints.Waist = root, waist
+	P[name] = { joints, offset }
+end
+pose("GARDE", A(-5), A(0, 10, 0), V(0, -0.2, 0), { RightShoulder = A(2, 0, -22), RightElbow = A(82), RightWrist = A(-98, 0, 24),
+	LeftShoulder = A(-18, 20, 40), LeftElbow = A(80), LeftHip = A(50, 0, -4), LeftKnee = A(-50), LeftAnkle = A(4),
+	RightHip = A(10, 0, 4), RightKnee = A(-40), RightAnkle = A(34) })
+pose("M1_1_ARME", A(-5), A(0, -30, 0), V(0, -0.2, 0), { RightShoulder = A(88, -20, -54), RightElbow = A(120), RightWrist = A(-90, 0, -38),
+	LeftShoulder = A(-40, 10, 48), LeftElbow = A(136), LeftHip = A(50, 0, -4), LeftKnee = A(-50), LeftAnkle = A(4),
+	RightHip = A(10, 0, 4), RightKnee = A(-40), RightAnkle = A(34) })
+pose("M1_1_FRAPPE", A(-12), A(0, 30, 0), V(0, -0.35, -0.6), { RightShoulder = A(-20, -26, -94), RightElbow = A(28), RightWrist = A(-60, 0, 32),
+	LeftShoulder = A(-50, 26, 2), LeftElbow = A(80), LeftHip = A(50, 0, -4), LeftKnee = A(-8), LeftAnkle = A(-29),
+	RightHip = A(10, 0, 4), RightKnee = A(-50), RightAnkle = A(50) })
+pose("M1_2_ARME", A(-5), A(0, 35, 0), V(0, -0.25, 0), { RightShoulder = A(102, 40, -62), RightElbow = A(40), RightWrist = A(-88, 0, -36),
+	LeftShoulder = A(-22, 2, 28), LeftElbow = A(100), LeftHip = A(50, 0, -4), LeftKnee = A(-50), LeftAnkle = A(4),
+	RightHip = A(10, 0, 4), RightKnee = A(-40), RightAnkle = A(34) })
+pose("M1_2_FRAPPE", A(-10), A(0, -35, 0), V(0, -0.3, -0.6), { RightShoulder = A(40, -62, -40), RightElbow = A(66), RightWrist = A(-98, 0, -14),
+	LeftShoulder = A(-72, -28, 60), LeftElbow = A(140), LeftHip = A(50, 0, -4), LeftKnee = A(-18), LeftAnkle = A(-21),
+	RightHip = A(-8, 0, 4), RightKnee = A(-22), RightAnkle = A(40) })
+pose("M1_3_ARME", A(-15), A(-5, -15, 0), V(0, -0.5, 0), { RightShoulder = A(-18, -40, -76), RightElbow = A(60), RightWrist = A(-90, 0, 32),
+	LeftShoulder = A(-70, -18, 26), LeftElbow = A(140), LeftHip = A(80, 0, -4), LeftKnee = A(-62), LeftAnkle = A(-2),
+	RightHip = A(30, 0, 4), RightKnee = A(-70), RightAnkle = A(50) })
+pose("M1_3_FRAPPE", A(5), A(5, 10, 0), V(0, 0.1, -0.4), { RightShoulder = A(60, -26, -90), RightElbow = A(82), RightWrist = A(-102, 0, 98),
+	LeftShoulder = A(-66, 34, 48), LeftElbow = A(98), LeftHip = A(10, 0, -2), LeftKnee = A(-2), LeftAnkle = A(-12),
+	RightHip = A(-22, 0, 2), RightKnee = A(-8), RightAnkle = A(25) })
+pose("M1_4_ARME", A(5), A(8, 0, 0), V(0, 0.1, 0), { RightShoulder = A(114, 40, -40), RightElbow = A(80), RightWrist = A(-30, 0, 70),
+	LeftShoulder = A(78, 0, 80), LeftElbow = A(78), LeftHip = A(10, 0, -2), LeftKnee = A(-10), LeftAnkle = A(-4),
+	RightHip = A(-20, 0, 2), RightKnee = A(2), RightAnkle = A(13) })
+pose("M1_4_FRAPPE", A(-20), A(-15, 0, 0), V(0, -0.9, -1.2), { RightShoulder = A(-32, 76, -60), RightElbow = A(112), RightWrist = A(-34, 0, -96),
+	LeftShoulder = A(-70, -60, 76), LeftElbow = A(108), LeftHip = A(100, 0, -4), LeftKnee = A(-44), LeftAnkle = A(-36),
+	RightHip = A(10, 0, 4), RightKnee = A(-72), RightAnkle = A(50) })
+pose("LOURD_ARME", A(-10), A(0, -45, 0), V(0, -0.6, 0.3), { RightShoulder = A(118, -66, -18), RightElbow = A(116), RightWrist = A(-100, 0, 96),
+	LeftShoulder = A(-18, -14, -20), LeftElbow = A(156), LeftHip = A(78, 0, -6), LeftKnee = A(-38), LeftAnkle = A(-29),
+	RightHip = A(22, 0, 10), RightKnee = A(-74), RightAnkle = A(50) })
+pose("LOURD_FRAPPE", A(-18), A(-5, 35, 0), V(0, -0.8, -1.5), { RightShoulder = A(16, 32, -112), RightElbow = A(52), RightWrist = A(-30, 0, -34),
+	LeftShoulder = A(16, 40, -60), LeftElbow = A(0), LeftHip = A(100, 0, -4), LeftKnee = A(-50), LeftAnkle = A(-31),
+	RightHip = A(-20, 0, 4), RightKnee = A(-28), RightAnkle = A(50) })
+pose("BLOC", A(-6), A(0, 15, 0), V(0, -0.3, 0), { RightShoulder = A(24, 34, 74), RightElbow = A(126), RightWrist = A(-90, 0, -74),
+	LeftShoulder = A(78, -10, 60), LeftElbow = A(80), LeftHip = A(58, 0, -4), LeftKnee = A(-54), LeftAnkle = A(1),
+	RightHip = A(18, 0, 4), RightKnee = A(-58), RightAnkle = A(45) })
+pose("DEVIATION", A(-4), A(0, -20, 0), V(0, -0.25, 0), { RightShoulder = A(106, 10, -28), RightElbow = A(0), RightWrist = A(-38, 0, -78),
+	LeftShoulder = A(-36, 10, 60), LeftElbow = A(132), LeftHip = A(50, 0, -4), LeftKnee = A(-46), LeftAnkle = A(0),
+	RightHip = A(10, 0, 4), RightKnee = A(-48), RightAnkle = A(41) })
+pose("CONTRE_GARDE", A(-12), A(0, -30, 0), V(0, -0.6, 0.2), { RightShoulder = A(-30, 40, -20), RightElbow = A(120), RightWrist = A(90, 0, 70),
+	LeftShoulder = A(42, -50, 40), LeftElbow = A(82), LeftHip = A(80, 0, -8), LeftKnee = A(-48), LeftAnkle = A(-19),
+	RightHip = A(34, 0, 12), RightKnee = A(-82), RightAnkle = A(50) })
+pose("CONTRE_FRAPPE", A(-15), A(0, 40, 0), V(0, -0.6, -2), { RightShoulder = A(8, 14, -102), RightElbow = A(12), RightWrist = A(-4, 0, -2),
+	LeftShoulder = A(24, 40, -60), LeftElbow = A(0), LeftHip = A(82, 0, -4), LeftKnee = A(-42), LeftAnkle = A(-24),
+	RightHip = A(-34, 0, 4), RightKnee = A(2), RightAnkle = A(47) })
+pose("TOUCHE", A(12), A(10, 15, 0), V(0, -0.2, 0.3), { RightShoulder = A(20, -44, -2), RightElbow = A(48), RightWrist = A(-68, 0, -88),
+	LeftShoulder = A(4, 10, 42), LeftElbow = A(110), LeftHip = A(20, 0, -4), LeftKnee = A(-40), LeftAnkle = A(7),
+	RightHip = A(2, 0, 4), RightKnee = A(-48), RightAnkle = A(33) })
+pose("GARDE_BRISEE", A(18), A(15, -10, 0), V(0, -0.5, 0.6), { RightShoulder = A(114, -40, -4), RightElbow = A(0), RightWrist = A(-32, 0, 12),
+	LeftShoulder = A(60, 0, -18), LeftElbow = A(60), LeftHip = A(46, 0, -6), LeftKnee = A(-82), LeftAnkle = A(17),
+	RightHip = A(12, 0, 6), RightKnee = A(-82), RightAnkle = A(50) })
+-- Esquives : l'épée reste en garde, le corps se jette dans la direction
+local function dash(name, root, offset, legs)
+	local j = table.clone(P.GARDE[1])
+	j.Root = root
+	for k, v in legs do j[k] = v end
+	P[name] = { j, offset }
+end
+dash("ESQ_AVANT", A(-28), V(0, -0.5, 0), { LeftHip = A(70), LeftKnee = A(-80), LeftAnkle = A(30), RightHip = A(-10), RightKnee = A(-60), RightAnkle = A(50) })
+dash("ESQ_ARRIERE", A(16), V(0, -0.4, 0), { LeftHip = A(20), LeftKnee = A(-60), LeftAnkle = A(20), RightHip = A(55), RightKnee = A(-85), RightAnkle = A(30) })
+dash("ESQ_GAUCHE", A(-6, 0, 22), V(0, -0.4, 0), { LeftHip = A(30, 0, -25), LeftKnee = A(-60), RightHip = A(10, 0, 30), RightKnee = A(-40) })
+dash("ESQ_DROITE", A(-6, 0, -22), V(0, -0.4, 0), { LeftHip = A(10, 0, -30), LeftKnee = A(-40), RightHip = A(30, 0, 25), RightKnee = A(-60) })
+-- Archer : tir à l'arc (arc dans la main gauche)
+pose("TIR", A(-4), A(0, -35, 0), V(0, -0.2, 0), { LeftShoulder = A(90, 0, -15), LeftElbow = A(0), RightShoulder = A(95, 40, 0),
+	RightElbow = A(135), LeftHip = A(50, 0, -4), LeftKnee = A(-50), LeftAnkle = A(4), RightHip = A(10, 0, 4), RightKnee = A(-40), RightAnkle = A(34) })
+Anim.POSES = P
+
+-- Enchaînements : { temps, pose } ; length = durée totale ; upper = seul le haut du corps quand on se déplace
+local function clip(length, keys, upper) return { length = length, keys = keys, upper = upper } end
+Anim.CLIPS = {
+	M1_1 = clip(0.6, { {0, "GARDE"}, {0.1, "M1_1_ARME"}, {0.18, "M1_1_FRAPPE"}, {0.4, "M1_1_FRAPPE"}, {0.6, "GARDE"} }),
+	M1_2 = clip(0.6, { {0, "M1_1_FRAPPE"}, {0.1, "M1_2_ARME"}, {0.18, "M1_2_FRAPPE"}, {0.4, "M1_2_FRAPPE"}, {0.6, "GARDE"} }),
+	M1_3 = clip(0.6, { {0, "M1_2_FRAPPE"}, {0.1, "M1_3_ARME"}, {0.18, "M1_3_FRAPPE"}, {0.4, "M1_3_FRAPPE"}, {0.6, "GARDE"} }),
+	M1_4 = clip(1.05, { {0, "M1_3_FRAPPE"}, {0.16, "M1_4_ARME"}, {0.26, "M1_4_FRAPPE"}, {0.7, "M1_4_FRAPPE"}, {1.05, "GARDE"} }),
+	Lourd = clip(1.2, { {0, "GARDE"}, {0.32, "LOURD_ARME"}, {0.45, "LOURD_ARME"}, {0.55, "LOURD_FRAPPE"}, {0.9, "LOURD_FRAPPE"}, {1.2, "GARDE"} }),
+	Deviation = clip(0.4, { {0, "BLOC"}, {0.06, "DEVIATION"}, {0.22, "DEVIATION"}, {0.4, "BLOC"} }, true),
+	Contre = clip(0.7, { {0, "GARDE"}, {0.08, "CONTRE_GARDE"}, {0.48, "CONTRE_GARDE"}, {0.7, "GARDE"} }),
+	ContreFrappe = clip(0.8, { {0, "CONTRE_GARDE"}, {0.09, "CONTRE_FRAPPE"}, {0.55, "CONTRE_FRAPPE"}, {0.8, "GARDE"} }),
+	Touche = clip(0.45, { {0, "GARDE"}, {0.06, "TOUCHE"}, {0.3, "TOUCHE"}, {0.45, "GARDE"} }),
+	GardeBrisee = clip(1.35, { {0, "BLOC"}, {0.1, "GARDE_BRISEE"}, {1.1, "GARDE_BRISEE"}, {1.35, "GARDE"} }),
+	Projete = clip(0.9, { {0, "TOUCHE"}, {0.1, "GARDE_BRISEE"}, {0.7, "GARDE_BRISEE"}, {0.9, "GARDE"} }),
+	Esq_Avant = clip(0.32, { {0, "GARDE"}, {0.05, "ESQ_AVANT"}, {0.22, "ESQ_AVANT"}, {0.32, "GARDE"} }),
+	Esq_Arriere = clip(0.32, { {0, "GARDE"}, {0.05, "ESQ_ARRIERE"}, {0.22, "ESQ_ARRIERE"}, {0.32, "GARDE"} }),
+	Esq_Gauche = clip(0.32, { {0, "GARDE"}, {0.05, "ESQ_GAUCHE"}, {0.22, "ESQ_GAUCHE"}, {0.32, "GARDE"} }),
+	Esq_Droite = clip(0.32, { {0, "GARDE"}, {0.05, "ESQ_DROITE"}, {0.22, "ESQ_DROITE"}, {0.32, "GARDE"} }),
+	Tir = clip(0.6, { {0, "GARDE"}, {0.12, "TIR"}, {0.45, "TIR"}, {0.6, "GARDE"} }),
+}
+-- Archer : ses attaques de base sont des tirs
+Anim.ARCHER = { M1_1 = "Tir", M1_2 = "Tir", M1_3 = "Tir", M1_4 = "Tir" }
+
+local function smooth(x) return x * x * (3 - 2 * x) end
+-- Coups secs (vidéo « Sword Combat 2 ») : la frappe part d'un coup puis freine. Armé et retour en garde restent doux.
+local function snap(x) return 1 - (1 - x) ^ 3 end
+local function isImpact(poseName)
+	return string.find(poseName, "FRAPPE", 1, true) ~= nil or string.sub(poseName, 1, 4) == "ESQ_"
+		or poseName == "TOUCHE" or poseName == "GARDE_BRISEE" or poseName == "DEVIATION"
+end
+
+-- Fenêtre de la frappe (début et fin du passage vers la première pose FRAPPE), en secondes ; nil sans frappe.
+-- Sert à la traînée de la lame et au petit pas en avant.
+function Anim.strikeWindow(name)
+	local c = Anim.CLIPS[name]
+	if not c then return nil end
+	for k = 2, #c.keys do
+		local a, b = c.keys[k - 1], c.keys[k]
+		if a[2] ~= b[2] and string.find(b[2], "FRAPPE", 1, true) then return a[1], b[1] end
+	end
+	return nil
+end
+
+-- Pose d'un enchaînement au temps t (nil si terminé)
+function Anim.clipPose(name, t)
+	local c = Anim.CLIPS[name]
+	if not c or t < 0 or t >= c.length then return nil end
+	local keys = c.keys
+	local i = #keys - 1
+	for k = 1, #keys - 1 do
+		if t < keys[k + 1][1] then i = k break end
+	end
+	local a, b = keys[i], keys[i + 1]
+	local raw = math.clamp((t - a[1]) / math.max(1e-3, b[1] - a[1]), 0, 1)
+	local x = if a[2] ~= b[2] and isImpact(b[2]) then snap(raw) else smooth(raw)
+	local pa, pb = P[a[2]], P[b[2]]
+	local out = {}
+	for _, j in Anim.JOINTS do
+		out[j] = (pa[1][j] or CFrame.identity):Lerp(pb[1][j] or CFrame.identity, x)
+	end
+	return out, pa[2]:Lerp(pb[2], x), c.upper
+end
+
+-- Déplacements : garde au repos (respiration), marche, sprint, saut. dir = (droite, avant) dans le repère du perso.
+function Anim.locomotion(state, dir, speed, sprinting, airborne, now)
+	local base = P.GARDE[1]
+	local out = table.clone(base)
+	local offset = P.GARDE[2]
+	if airborne then
+		out.LeftHip, out.LeftKnee, out.RightHip, out.RightKnee = A(55), A(-75), A(20), A(-50)
+		return out, offset + V(0, 0.2, 0)
+	end
+	if speed < 1.5 then -- respiration
+		local b = math.sin(now * 2.2)
+		out.Waist = base.Waist * A(b * 1.5, 0, 0)
+		return out, offset + V(0, b * 0.04, 0)
+	end
+	local ph = state.phase
+	local f, r = dir.Y, dir.X
+	local amp = if sprinting then 50 else 32
+	local s = math.sin(ph)
+	local function legs(side, sgn)
+		local sw = s * sgn
+		local lift = math.max(0, -math.cos(ph) * sgn)
+		out[side .. "Hip"] = A(sw * amp * f + (if sprinting then 15 else 8), 0, sw * amp * r * 0.6)
+		out[side .. "Knee"] = A(-12 - lift * (if sprinting then 80 else 45))
+		out[side .. "Ankle"] = A(lift * 20)
+	end
+	legs("Left", 1)
+	legs("Right", -1)
+	local bob = math.abs(math.cos(ph)) * (if sprinting then 0.25 else 0.12)
+	if sprinting then
+		local sp = P.SPRINT_HAUT
+		for k, v in sp do out[k] = v end
+		out.Root = A(-18)
+		out.LeftShoulder = sp.LeftShoulder * A(s * 30, 0, 0)
+	else
+		out.LeftShoulder = base.LeftShoulder * A(-s * 18 * f, 0, 0)
+		out.Root = A(-5 - 6 * f)
+	end
+	return out, offset + V(0, bob - 0.1, 0)
+end
+P.SPRINT_HAUT = { RightShoulder = A(-40, 80, 0), RightElbow = A(0), RightWrist = A(-90, 0, -48), LeftShoulder = A(-48, -24, 24),
+	LeftElbow = A(132), Waist = A(-5, 0, 0) }
+
+-- Prédiction locale : le joueur voit son propre geste sans attendre le serveur (appelée par CombatInput).
+-- seen = dernier geste serveur connu au moment de prédire : tout geste serveur plus récent et différent
+-- (coup reçu, geste refusé…) remplace la prédiction dans WeaponAnimations.
+Anim.predicted = {}
+function Anim.predict(character, act)
+	Anim.predicted[character] = { act = act, t = workspace:GetServerTimeNow(), seen = character:GetAttribute("ActT") }
+end
+
+return Anim
+```
+
+
+---
+
+## 4. `StarterPack.EpeeTest.EpeeCombatServer` (Script)
 
 Tampon de clic 0,15 s, garde tenue relevée à la fin du geste, plus de bond côté serveur.
 
@@ -448,391 +989,6 @@ RunService.Heartbeat:Connect(function()
  if valid(character)and not character:GetAttribute("Blocking")and os.clock()>=nextAttack then Combat.setBlocking(character,true)end
 end)
 assert(Anim.CLIPS.M1_4.length>.26 and Anim.CLIPS.Lourd.length>.55,"Damage timing must stay inside source clips")
-```
-
-
----
-
-## 3. `StarterPlayer.StarterPlayerScripts.WeaponAnimations` (LocalScript)
-
-Joue la prédiction ; arc : haut du corps naturel sans viser.
-
-### Différences (`-` = ancien, `+` = nouveau)
-
-```diff
-@@ -30,5 +30,5 @@ RunService.PreAnimation:Connect(function()
-   for name,cf in r.base do if r.joints[name].Parent then r.joints[name].Transform=cf end end
-   table.clear(r.base)
--  if not c.Parent then trail(r.tool,false);rigs[c]=nil end
-+  if not c.Parent then trail(r.tool,false);rigs[c]=nil;Anim.predicted[c]=nil end
-  end
- end)
-@@ -42,4 +42,11 @@ local function update(c,player,dt,now)
-  if not enabled then tool=nil end
-  local act=c:GetAttribute("Act");local t0=c:GetAttribute("ActT")
-+ -- Son propre geste prédit (CombatInput) passe avant celui du serveur, sauf si le serveur a décidé autre chose depuis
-+ local guess=Anim.predicted[c]
-+ if guess then
-+  local clip=Anim.CLIPS[guess.act]
-+  if not clip or now-guess.t>=clip.length or(t0~=guess.seen and act~=guess.act)then Anim.predicted[c]=nil
-+  else act,t0=guess.act,guess.t end
-+ end
-  local pose,offset,upper
-  if t0 and act then pose,offset,upper=Anim.clipPose(act,now-t0)end
-@@ -73,13 +80,15 @@ local function update(c,player,dt,now)
-   local aim=tool:GetAttribute("Aiming")or now<(tool:GetAttribute("DrawUntil")or 0)or elapsed<.45
-   r.aim+=((aim and 1 or 0)-r.aim)*(1-math.exp(-16*dt))
--  for j in Anim.UPPER do target[j]=CFrame.identity:Lerp(bowPose[j]or CFrame.identity,r.aim)end
-+  -- Sans viser, le haut du corps garde la marche normale (bras qui balancent) au lieu d'être figé
-+  for j in Anim.UPPER do local base=r.joints[j].Transform;target[j]=base:Lerp(bowPose[j]or base,r.aim)end
-   target.LeftShoulder=CFrame.Angles(math.rad(20),0,math.rad(-12)):Lerp(bowPose.LeftShoulder,r.aim)
-   local release=math.clamp(1-elapsed/.25,0,1)
-   target.RightElbow=target.RightElbow*CFrame.Angles(math.rad(-25*release),0,0)
--  local middle=tool.BowHandle:FindFirstChild("StringMiddle");local hand=c:FindFirstChild("RightHand")
-+  local handle=tool:FindFirstChild("BowHandle")
-+  local middle=handle and handle:FindFirstChild("StringMiddle");local hand=c:FindFirstChild("RightHand")
-   if middle and hand then
-    local grip=hand:FindFirstChild("RightGripAttachment")
--   middle.Position=Vector3.new(-1.47,0,0):Lerp(tool.BowHandle.CFrame:PointToObjectSpace(grip and grip.WorldPosition or hand.Position),r.aim*(1-release))
--   tool.BowHandle.NockedArrow.Enabled=r.aim>.1 and elapsed>.15
-+   middle.Position=Vector3.new(-1.47,0,0):Lerp(handle.CFrame:PointToObjectSpace(grip and grip.WorldPosition or hand.Position),r.aim*(1-release))
-+   local nocked=handle:FindFirstChild("NockedArrow");if nocked then nocked.Enabled=r.aim>.1 and elapsed>.15 end
-   end
-  end
-```
-
-### Nouveau code complet
-
-```lua
--- Place1 poses and locomotion, adapted to Grow tools and both R15 joint types.
-local Players=game:GetService("Players")
-local RunService=game:GetService("RunService")
-local Anim=require(game.ReplicatedStorage:WaitForChild("ServantAnimations"))
-local rigs={}
--- The source draw pose was calibrated on Saber; fit the draw hand to Grow's avatar.
-local bowPose=table.clone(Anim.POSES.TIR[1])
-bowPose.RightShoulder=CFrame.Angles(math.rad(40),math.rad(40),math.rad(50))
-bowPose.RightElbow=CFrame.Angles(math.rad(115),0,0)
-local function rigOf(c)
- if rigs[c]then
-  local intact=true
-  for _,j in rigs[c].joints do if not j:IsDescendantOf(c)then intact=false;break end end
-  if intact then return rigs[c]end
-  rigs[c]=nil
- end
- local joints={}
- for _,j in c:GetDescendants()do
-  if j:IsA("Motor6D")or j:IsA("AnimationConstraint")then joints[j.Name]=j end
- end
- for _,name in Anim.JOINTS do if not joints[name]then return end end
- local r={joints=joints,base={},cur={},phase=0,weight=0,aim=0};rigs[c]=r;return r
-end
-local function trail(tool,on)
- local h=tool and tool:FindFirstChild("Handle");local t=h and h:FindFirstChild("CombatTrail")
- if t then t.Enabled=on end
-end
-RunService.PreAnimation:Connect(function()
- for c,r in rigs do
-  for name,cf in r.base do if r.joints[name].Parent then r.joints[name].Transform=cf end end
-  table.clear(r.base)
-  if not c.Parent then trail(r.tool,false);rigs[c]=nil;Anim.predicted[c]=nil end
- end
-end)
-local function update(c,player,dt,now)
- local h=c:FindFirstChildOfClass("Humanoid");local root=c:FindFirstChild("HumanoidRootPart")
- if not h or not root then return end
- local r=rigOf(c);if not r then return end
- local tool=c:FindFirstChildOfClass("Tool")
- if tool and tool.Name~="EpeeTest"and tool.Name~="Arc"then tool=nil end
- local enabled=h.Health>0 and not h.Sit and h:GetState()~=Enum.HumanoidStateType.Swimming
- if not enabled then tool=nil end
- local act=c:GetAttribute("Act");local t0=c:GetAttribute("ActT")
- -- Son propre geste prédit (CombatInput) passe avant celui du serveur, sauf si le serveur a décidé autre chose depuis
- local guess=Anim.predicted[c]
- if guess then
-  local clip=Anim.CLIPS[guess.act]
-  if not clip or now-guess.t>=clip.length or(t0~=guess.seen and act~=guess.act)then Anim.predicted[c]=nil
-  else act,t0=guess.act,guess.t end
- end
- local pose,offset,upper
- if t0 and act then pose,offset,upper=Anim.clipPose(act,now-t0)end
- local reaction=pose and (act=="Touche"or act=="Projete"or act=="GardeBrisee")
- if tool~=r.tool then trail(r.tool,false);r.tool=tool;r.aim=0 end
- local active=enabled and(tool or reaction)
- r.weight=math.clamp(r.weight+(active and 1 or -1)*dt/ .15,0,1)
- if r.weight==0 then table.clear(r.cur);return end
- local target={};local off=Vector3.zero
- if tool and tool.Name=="EpeeTest"then
-  local vel=root.AssemblyLinearVelocity*Vector3.new(1,0,1);local speed=vel.Magnitude
-  local dir=Vector2.new(vel:Dot(root.CFrame.RightVector),vel:Dot(root.CFrame.LookVector))
-  if speed>.1 then dir/=speed end
-  local sprint=player and player:GetAttribute("SprintActif")and speed>12
-  r.phase+=dt*speed*(sprint and .42 or .55)
-  target,off=Anim.locomotion(r,dir,speed,sprint,h.FloorMaterial==Enum.Material.Air,now)
-  if c:GetAttribute("Blocking")then
-   for j,cf in Anim.POSES.BLOC[1]do if speed<2 or Anim.UPPER[j]then target[j]=cf end end
-   if speed<2 then off=Anim.POSES.BLOC[2]end
-  end
-  local attacking=pose and(act:sub(1,3)=="M1_"or act=="Lourd"or act=="ContreFrappe")
-  local elapsed=t0 and now-t0 or math.huge
-  local hit=act=="Lourd"and .55 or act=="M1_4"and .26 or act=="ContreFrappe"and .09 or .18
-  trail(tool,attacking and elapsed>hit-.07 and elapsed<hit+.12 or false)
-  if pose then
-   for j,cf in pose do if speed<2 or Anim.UPPER[j]or not upper and act:sub(1,4)=="Esq_"then target[j]=cf end end
-   if speed<2 or act:sub(1,4)=="Esq_"then off=offset end
-  end
- elseif tool then
-  local shot=tool:GetAttribute("ShotAt");local elapsed=shot and now-shot or math.huge
-  local aim=tool:GetAttribute("Aiming")or now<(tool:GetAttribute("DrawUntil")or 0)or elapsed<.45
-  r.aim+=((aim and 1 or 0)-r.aim)*(1-math.exp(-16*dt))
-  -- Sans viser, le haut du corps garde la marche normale (bras qui balancent) au lieu d'être figé
-  for j in Anim.UPPER do local base=r.joints[j].Transform;target[j]=base:Lerp(bowPose[j]or base,r.aim)end
-  target.LeftShoulder=CFrame.Angles(math.rad(20),0,math.rad(-12)):Lerp(bowPose.LeftShoulder,r.aim)
-  local release=math.clamp(1-elapsed/.25,0,1)
-  target.RightElbow=target.RightElbow*CFrame.Angles(math.rad(-25*release),0,0)
-  local handle=tool:FindFirstChild("BowHandle")
-  local middle=handle and handle:FindFirstChild("StringMiddle");local hand=c:FindFirstChild("RightHand")
-  if middle and hand then
-   local grip=hand:FindFirstChild("RightGripAttachment")
-   middle.Position=Vector3.new(-1.47,0,0):Lerp(handle.CFrame:PointToObjectSpace(grip and grip.WorldPosition or hand.Position),r.aim*(1-release))
-   local nocked=handle:FindFirstChild("NockedArrow");if nocked then nocked.Enabled=r.aim>.1 and elapsed>.15 end
-  end
- end
- if reaction then target=pose;off=offset end
- if target.Root then target.Root=CFrame.new(off)*target.Root end
- local k=1-math.exp(-dt*(pose and 32 or 18))
- for _,name in Anim.JOINTS do
-  local joint=r.joints[name];local base=joint.Transform;r.base[name]=base
-  local goal=target[name]or base
-  local cur=(r.cur[name]or base):Lerp(goal,k);r.cur[name]=cur
-  joint.Transform=base:Lerp(cur,r.weight)
- end
-end
-RunService.PreSimulation:Connect(function(dt)
- local now=workspace:GetServerTimeNow()
- for _,p in Players:GetPlayers()do if p.Character then update(p.Character,p,dt,now)end end
- local map=workspace:FindFirstChild("Map");local dummy=map and map:FindFirstChild("JoueurTest")
- if dummy then update(dummy,nil,dt,now)end
-end)
-assert(#Anim.JOINTS==15 and Anim.CLIPS.M1_4 and Anim.POSES.TIR,"Place1 animation contract")
-```
-
-
----
-
-## 4. `ReplicatedStorage.ServantAnimations` (ModuleScript)
-
-Predict() retient le dernier geste serveur (seen) ; commentaire corrigé.
-
-### Différences (`-` = ancien, `+` = nouveau)
-
-```diff
-@@ -1,5 +1,5 @@
- -- Animations des Servants façon VV: Ultimatum : garde, marche, sprint, combo de 4 coups, attaque lourde, blocage,
- -- déviation, contre, esquives, réactions aux coups. Poses calculées (main, lame, pieds au sol) sur le modèle Saber
---- avec ServerStorage.AtelierClaude.SolveurPoses. Lues par StarterPlayerScripts.AnimationClient.
-+-- avec ServerStorage.AtelierClaude.SolveurPoses. Lues par StarterPlayerScripts.WeaponAnimations.
- local Anim = {}
- 
-@@ -171,8 +171,10 @@ P.SPRINT_HAUT = { RightShoulder = A(-40, 80, 0), RightElbow = A(0), RightWrist =
- 	LeftElbow = A(132), Waist = A(-5, 0, 0) }
- 
---- Prédiction locale : le joueur voit son propre geste sans attendre le serveur
-+-- Prédiction locale : le joueur voit son propre geste sans attendre le serveur (appelée par CombatInput).
-+-- seen = dernier geste serveur connu au moment de prédire : tout geste serveur plus récent et différent
-+-- (coup reçu, geste refusé…) remplace la prédiction dans WeaponAnimations.
- Anim.predicted = {}
- function Anim.predict(character, act)
--	Anim.predicted[character] = { act = act, t = workspace:GetServerTimeNow() }
-+	Anim.predicted[character] = { act = act, t = workspace:GetServerTimeNow(), seen = character:GetAttribute("ActT") }
- end
- 
-```
-
-### Nouveau code complet
-
-```lua
--- Animations des Servants façon VV: Ultimatum : garde, marche, sprint, combo de 4 coups, attaque lourde, blocage,
--- déviation, contre, esquives, réactions aux coups. Poses calculées (main, lame, pieds au sol) sur le modèle Saber
--- avec ServerStorage.AtelierClaude.SolveurPoses. Lues par StarterPlayerScripts.WeaponAnimations.
-local Anim = {}
-
-local function A(x, y, z) return CFrame.Angles(math.rad(x), math.rad(y or 0), math.rad(z or 0)) end
-local V = Vector3.new
-
-Anim.JOINTS = {"Root", "Waist", "Neck", "LeftShoulder", "RightShoulder", "LeftElbow", "RightElbow", "LeftWrist", "RightWrist",
-	"LeftHip", "RightHip", "LeftKnee", "RightKnee", "LeftAnkle", "RightAnkle"}
-Anim.UPPER = { Waist = true, Neck = true, LeftShoulder = true, RightShoulder = true, LeftElbow = true, RightElbow = true,
-	LeftWrist = true, RightWrist = true }
-
--- Poses : { articulations, décalage du bassin (avant = Z négatif) }
-local P = {}
-local function pose(name, root, waist, offset, joints)
-	joints.Root, joints.Waist = root, waist
-	P[name] = { joints, offset }
-end
-pose("GARDE", A(-5), A(0, 10, 0), V(0, -0.2, 0), { RightShoulder = A(2, 0, -22), RightElbow = A(82), RightWrist = A(-98, 0, 24),
-	LeftShoulder = A(-18, 20, 40), LeftElbow = A(80), LeftHip = A(50, 0, -4), LeftKnee = A(-50), LeftAnkle = A(4),
-	RightHip = A(10, 0, 4), RightKnee = A(-40), RightAnkle = A(34) })
-pose("M1_1_ARME", A(-5), A(0, -30, 0), V(0, -0.2, 0), { RightShoulder = A(88, -20, -54), RightElbow = A(120), RightWrist = A(-90, 0, -38),
-	LeftShoulder = A(-40, 10, 48), LeftElbow = A(136), LeftHip = A(50, 0, -4), LeftKnee = A(-50), LeftAnkle = A(4),
-	RightHip = A(10, 0, 4), RightKnee = A(-40), RightAnkle = A(34) })
-pose("M1_1_FRAPPE", A(-12), A(0, 30, 0), V(0, -0.35, -0.6), { RightShoulder = A(-20, -26, -94), RightElbow = A(28), RightWrist = A(-60, 0, 32),
-	LeftShoulder = A(-50, 26, 2), LeftElbow = A(80), LeftHip = A(50, 0, -4), LeftKnee = A(-8), LeftAnkle = A(-29),
-	RightHip = A(10, 0, 4), RightKnee = A(-50), RightAnkle = A(50) })
-pose("M1_2_ARME", A(-5), A(0, 35, 0), V(0, -0.25, 0), { RightShoulder = A(102, 40, -62), RightElbow = A(40), RightWrist = A(-88, 0, -36),
-	LeftShoulder = A(-22, 2, 28), LeftElbow = A(100), LeftHip = A(50, 0, -4), LeftKnee = A(-50), LeftAnkle = A(4),
-	RightHip = A(10, 0, 4), RightKnee = A(-40), RightAnkle = A(34) })
-pose("M1_2_FRAPPE", A(-10), A(0, -35, 0), V(0, -0.3, -0.6), { RightShoulder = A(40, -62, -40), RightElbow = A(66), RightWrist = A(-98, 0, -14),
-	LeftShoulder = A(-72, -28, 60), LeftElbow = A(140), LeftHip = A(50, 0, -4), LeftKnee = A(-18), LeftAnkle = A(-21),
-	RightHip = A(-8, 0, 4), RightKnee = A(-22), RightAnkle = A(40) })
-pose("M1_3_ARME", A(-15), A(-5, -15, 0), V(0, -0.5, 0), { RightShoulder = A(-18, -40, -76), RightElbow = A(60), RightWrist = A(-90, 0, 32),
-	LeftShoulder = A(-70, -18, 26), LeftElbow = A(140), LeftHip = A(80, 0, -4), LeftKnee = A(-62), LeftAnkle = A(-2),
-	RightHip = A(30, 0, 4), RightKnee = A(-70), RightAnkle = A(50) })
-pose("M1_3_FRAPPE", A(5), A(5, 10, 0), V(0, 0.1, -0.4), { RightShoulder = A(60, -26, -90), RightElbow = A(82), RightWrist = A(-102, 0, 98),
-	LeftShoulder = A(-66, 34, 48), LeftElbow = A(98), LeftHip = A(10, 0, -2), LeftKnee = A(-2), LeftAnkle = A(-12),
-	RightHip = A(-22, 0, 2), RightKnee = A(-8), RightAnkle = A(25) })
-pose("M1_4_ARME", A(5), A(8, 0, 0), V(0, 0.1, 0), { RightShoulder = A(114, 40, -40), RightElbow = A(80), RightWrist = A(-30, 0, 70),
-	LeftShoulder = A(78, 0, 80), LeftElbow = A(78), LeftHip = A(10, 0, -2), LeftKnee = A(-10), LeftAnkle = A(-4),
-	RightHip = A(-20, 0, 2), RightKnee = A(2), RightAnkle = A(13) })
-pose("M1_4_FRAPPE", A(-20), A(-15, 0, 0), V(0, -0.9, -1.2), { RightShoulder = A(-32, 76, -60), RightElbow = A(112), RightWrist = A(-34, 0, -96),
-	LeftShoulder = A(-70, -60, 76), LeftElbow = A(108), LeftHip = A(100, 0, -4), LeftKnee = A(-44), LeftAnkle = A(-36),
-	RightHip = A(10, 0, 4), RightKnee = A(-72), RightAnkle = A(50) })
-pose("LOURD_ARME", A(-10), A(0, -45, 0), V(0, -0.6, 0.3), { RightShoulder = A(118, -66, -18), RightElbow = A(116), RightWrist = A(-100, 0, 96),
-	LeftShoulder = A(-18, -14, -20), LeftElbow = A(156), LeftHip = A(78, 0, -6), LeftKnee = A(-38), LeftAnkle = A(-29),
-	RightHip = A(22, 0, 10), RightKnee = A(-74), RightAnkle = A(50) })
-pose("LOURD_FRAPPE", A(-18), A(-5, 35, 0), V(0, -0.8, -1.5), { RightShoulder = A(16, 32, -112), RightElbow = A(52), RightWrist = A(-30, 0, -34),
-	LeftShoulder = A(16, 40, -60), LeftElbow = A(0), LeftHip = A(100, 0, -4), LeftKnee = A(-50), LeftAnkle = A(-31),
-	RightHip = A(-20, 0, 4), RightKnee = A(-28), RightAnkle = A(50) })
-pose("BLOC", A(-6), A(0, 15, 0), V(0, -0.3, 0), { RightShoulder = A(24, 34, 74), RightElbow = A(126), RightWrist = A(-90, 0, -74),
-	LeftShoulder = A(78, -10, 60), LeftElbow = A(80), LeftHip = A(58, 0, -4), LeftKnee = A(-54), LeftAnkle = A(1),
-	RightHip = A(18, 0, 4), RightKnee = A(-58), RightAnkle = A(45) })
-pose("DEVIATION", A(-4), A(0, -20, 0), V(0, -0.25, 0), { RightShoulder = A(106, 10, -28), RightElbow = A(0), RightWrist = A(-38, 0, -78),
-	LeftShoulder = A(-36, 10, 60), LeftElbow = A(132), LeftHip = A(50, 0, -4), LeftKnee = A(-46), LeftAnkle = A(0),
-	RightHip = A(10, 0, 4), RightKnee = A(-48), RightAnkle = A(41) })
-pose("CONTRE_GARDE", A(-12), A(0, -30, 0), V(0, -0.6, 0.2), { RightShoulder = A(-30, 40, -20), RightElbow = A(120), RightWrist = A(90, 0, 70),
-	LeftShoulder = A(42, -50, 40), LeftElbow = A(82), LeftHip = A(80, 0, -8), LeftKnee = A(-48), LeftAnkle = A(-19),
-	RightHip = A(34, 0, 12), RightKnee = A(-82), RightAnkle = A(50) })
-pose("CONTRE_FRAPPE", A(-15), A(0, 40, 0), V(0, -0.6, -2), { RightShoulder = A(8, 14, -102), RightElbow = A(12), RightWrist = A(-4, 0, -2),
-	LeftShoulder = A(24, 40, -60), LeftElbow = A(0), LeftHip = A(82, 0, -4), LeftKnee = A(-42), LeftAnkle = A(-24),
-	RightHip = A(-34, 0, 4), RightKnee = A(2), RightAnkle = A(47) })
-pose("TOUCHE", A(12), A(10, 15, 0), V(0, -0.2, 0.3), { RightShoulder = A(20, -44, -2), RightElbow = A(48), RightWrist = A(-68, 0, -88),
-	LeftShoulder = A(4, 10, 42), LeftElbow = A(110), LeftHip = A(20, 0, -4), LeftKnee = A(-40), LeftAnkle = A(7),
-	RightHip = A(2, 0, 4), RightKnee = A(-48), RightAnkle = A(33) })
-pose("GARDE_BRISEE", A(18), A(15, -10, 0), V(0, -0.5, 0.6), { RightShoulder = A(114, -40, -4), RightElbow = A(0), RightWrist = A(-32, 0, 12),
-	LeftShoulder = A(60, 0, -18), LeftElbow = A(60), LeftHip = A(46, 0, -6), LeftKnee = A(-82), LeftAnkle = A(17),
-	RightHip = A(12, 0, 6), RightKnee = A(-82), RightAnkle = A(50) })
--- Esquives : l'épée reste en garde, le corps se jette dans la direction
-local function dash(name, root, offset, legs)
-	local j = table.clone(P.GARDE[1])
-	j.Root = root
-	for k, v in legs do j[k] = v end
-	P[name] = { j, offset }
-end
-dash("ESQ_AVANT", A(-28), V(0, -0.5, 0), { LeftHip = A(70), LeftKnee = A(-80), LeftAnkle = A(30), RightHip = A(-10), RightKnee = A(-60), RightAnkle = A(50) })
-dash("ESQ_ARRIERE", A(16), V(0, -0.4, 0), { LeftHip = A(20), LeftKnee = A(-60), LeftAnkle = A(20), RightHip = A(55), RightKnee = A(-85), RightAnkle = A(30) })
-dash("ESQ_GAUCHE", A(-6, 0, 22), V(0, -0.4, 0), { LeftHip = A(30, 0, -25), LeftKnee = A(-60), RightHip = A(10, 0, 30), RightKnee = A(-40) })
-dash("ESQ_DROITE", A(-6, 0, -22), V(0, -0.4, 0), { LeftHip = A(10, 0, -30), LeftKnee = A(-40), RightHip = A(30, 0, 25), RightKnee = A(-60) })
--- Archer : tir à l'arc (arc dans la main gauche)
-pose("TIR", A(-4), A(0, -35, 0), V(0, -0.2, 0), { LeftShoulder = A(90, 0, -15), LeftElbow = A(0), RightShoulder = A(95, 40, 0),
-	RightElbow = A(135), LeftHip = A(50, 0, -4), LeftKnee = A(-50), LeftAnkle = A(4), RightHip = A(10, 0, 4), RightKnee = A(-40), RightAnkle = A(34) })
-Anim.POSES = P
-
--- Enchaînements : { temps, pose } ; length = durée totale ; upper = seul le haut du corps quand on se déplace
-local function clip(length, keys, upper) return { length = length, keys = keys, upper = upper } end
-Anim.CLIPS = {
-	M1_1 = clip(0.6, { {0, "GARDE"}, {0.1, "M1_1_ARME"}, {0.18, "M1_1_FRAPPE"}, {0.4, "M1_1_FRAPPE"}, {0.6, "GARDE"} }),
-	M1_2 = clip(0.6, { {0, "M1_1_FRAPPE"}, {0.1, "M1_2_ARME"}, {0.18, "M1_2_FRAPPE"}, {0.4, "M1_2_FRAPPE"}, {0.6, "GARDE"} }),
-	M1_3 = clip(0.6, { {0, "M1_2_FRAPPE"}, {0.1, "M1_3_ARME"}, {0.18, "M1_3_FRAPPE"}, {0.4, "M1_3_FRAPPE"}, {0.6, "GARDE"} }),
-	M1_4 = clip(1.05, { {0, "M1_3_FRAPPE"}, {0.16, "M1_4_ARME"}, {0.26, "M1_4_FRAPPE"}, {0.7, "M1_4_FRAPPE"}, {1.05, "GARDE"} }),
-	Lourd = clip(1.2, { {0, "GARDE"}, {0.32, "LOURD_ARME"}, {0.45, "LOURD_ARME"}, {0.55, "LOURD_FRAPPE"}, {0.9, "LOURD_FRAPPE"}, {1.2, "GARDE"} }),
-	Deviation = clip(0.4, { {0, "BLOC"}, {0.06, "DEVIATION"}, {0.22, "DEVIATION"}, {0.4, "BLOC"} }, true),
-	Contre = clip(0.7, { {0, "GARDE"}, {0.08, "CONTRE_GARDE"}, {0.48, "CONTRE_GARDE"}, {0.7, "GARDE"} }),
-	ContreFrappe = clip(0.8, { {0, "CONTRE_GARDE"}, {0.09, "CONTRE_FRAPPE"}, {0.55, "CONTRE_FRAPPE"}, {0.8, "GARDE"} }),
-	Touche = clip(0.45, { {0, "GARDE"}, {0.06, "TOUCHE"}, {0.3, "TOUCHE"}, {0.45, "GARDE"} }),
-	GardeBrisee = clip(1.35, { {0, "BLOC"}, {0.1, "GARDE_BRISEE"}, {1.1, "GARDE_BRISEE"}, {1.35, "GARDE"} }),
-	Projete = clip(0.9, { {0, "TOUCHE"}, {0.1, "GARDE_BRISEE"}, {0.7, "GARDE_BRISEE"}, {0.9, "GARDE"} }),
-	Esq_Avant = clip(0.32, { {0, "GARDE"}, {0.05, "ESQ_AVANT"}, {0.22, "ESQ_AVANT"}, {0.32, "GARDE"} }),
-	Esq_Arriere = clip(0.32, { {0, "GARDE"}, {0.05, "ESQ_ARRIERE"}, {0.22, "ESQ_ARRIERE"}, {0.32, "GARDE"} }),
-	Esq_Gauche = clip(0.32, { {0, "GARDE"}, {0.05, "ESQ_GAUCHE"}, {0.22, "ESQ_GAUCHE"}, {0.32, "GARDE"} }),
-	Esq_Droite = clip(0.32, { {0, "GARDE"}, {0.05, "ESQ_DROITE"}, {0.22, "ESQ_DROITE"}, {0.32, "GARDE"} }),
-	Tir = clip(0.6, { {0, "GARDE"}, {0.12, "TIR"}, {0.45, "TIR"}, {0.6, "GARDE"} }),
-}
--- Archer : ses attaques de base sont des tirs
-Anim.ARCHER = { M1_1 = "Tir", M1_2 = "Tir", M1_3 = "Tir", M1_4 = "Tir" }
-
-local function smooth(x) return x * x * (3 - 2 * x) end
-
--- Pose d'un enchaînement au temps t (nil si terminé)
-function Anim.clipPose(name, t)
-	local c = Anim.CLIPS[name]
-	if not c or t < 0 or t >= c.length then return nil end
-	local keys = c.keys
-	local i = #keys - 1
-	for k = 1, #keys - 1 do
-		if t < keys[k + 1][1] then i = k break end
-	end
-	local a, b = keys[i], keys[i + 1]
-	local x = smooth(math.clamp((t - a[1]) / math.max(1e-3, b[1] - a[1]), 0, 1))
-	local pa, pb = P[a[2]], P[b[2]]
-	local out = {}
-	for _, j in Anim.JOINTS do
-		out[j] = (pa[1][j] or CFrame.identity):Lerp(pb[1][j] or CFrame.identity, x)
-	end
-	return out, pa[2]:Lerp(pb[2], x), c.upper
-end
-
--- Déplacements : garde au repos (respiration), marche, sprint, saut. dir = (droite, avant) dans le repère du perso.
-function Anim.locomotion(state, dir, speed, sprinting, airborne, now)
-	local base = P.GARDE[1]
-	local out = table.clone(base)
-	local offset = P.GARDE[2]
-	if airborne then
-		out.LeftHip, out.LeftKnee, out.RightHip, out.RightKnee = A(55), A(-75), A(20), A(-50)
-		return out, offset + V(0, 0.2, 0)
-	end
-	if speed < 1.5 then -- respiration
-		local b = math.sin(now * 2.2)
-		out.Waist = base.Waist * A(b * 1.5, 0, 0)
-		return out, offset + V(0, b * 0.04, 0)
-	end
-	local ph = state.phase
-	local f, r = dir.Y, dir.X
-	local amp = if sprinting then 50 else 32
-	local s = math.sin(ph)
-	local function legs(side, sgn)
-		local sw = s * sgn
-		local lift = math.max(0, -math.cos(ph) * sgn)
-		out[side .. "Hip"] = A(sw * amp * f + (if sprinting then 15 else 8), 0, sw * amp * r * 0.6)
-		out[side .. "Knee"] = A(-12 - lift * (if sprinting then 80 else 45))
-		out[side .. "Ankle"] = A(lift * 20)
-	end
-	legs("Left", 1)
-	legs("Right", -1)
-	local bob = math.abs(math.cos(ph)) * (if sprinting then 0.25 else 0.12)
-	if sprinting then
-		local sp = P.SPRINT_HAUT
-		for k, v in sp do out[k] = v end
-		out.Root = A(-18)
-		out.LeftShoulder = sp.LeftShoulder * A(s * 30, 0, 0)
-	else
-		out.LeftShoulder = base.LeftShoulder * A(-s * 18 * f, 0, 0)
-		out.Root = A(-5 - 6 * f)
-	end
-	return out, offset + V(0, bob - 0.1, 0)
-end
-P.SPRINT_HAUT = { RightShoulder = A(-40, 80, 0), RightElbow = A(0), RightWrist = A(-90, 0, -48), LeftShoulder = A(-48, -24, 24),
-	LeftElbow = A(132), Waist = A(-5, 0, 0) }
-
--- Prédiction locale : le joueur voit son propre geste sans attendre le serveur (appelée par CombatInput).
--- seen = dernier geste serveur connu au moment de prédire : tout geste serveur plus récent et différent
--- (coup reçu, geste refusé…) remplace la prédiction dans WeaponAnimations.
-Anim.predicted = {}
-function Anim.predict(character, act)
-	Anim.predicted[character] = { act = act, t = workspace:GetServerTimeNow(), seen = character:GetAttribute("ActT") }
-end
-
-return Anim
 ```
 
 
