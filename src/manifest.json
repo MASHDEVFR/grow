@@ -1,0 +1,167 @@
+[
+  {
+    "classe": "ModuleScript",
+    "fichier": "ReplicatedStorage/DistanceFade.luau",
+    "instance": "ReplicatedStorage.DistanceFade"
+  },
+  {
+    "classe": "ModuleScript",
+    "fichier": "ReplicatedStorage/ServantAnimations.luau",
+    "instance": "ReplicatedStorage.ServantAnimations"
+  },
+  {
+    "classe": "ModuleScript",
+    "fichier": "ReplicatedStorage/SwordComboPoses.luau",
+    "instance": "ReplicatedStorage.SwordComboPoses"
+  },
+  {
+    "classe": "ModuleScript",
+    "fichier": "ReplicatedStorage/SwordPackClips.luau",
+    "instance": "ReplicatedStorage.SwordPackClips"
+  },
+  {
+    "classe": "ModuleScript",
+    "fichier": "ServerScriptService/GrowCombat.luau",
+    "instance": "ServerScriptService.GrowCombat"
+  },
+  {
+    "classe": "Script",
+    "fichier": "ServerScriptService/MonsterService.server.luau",
+    "instance": "ServerScriptService.MonsterService"
+  },
+  {
+    "classe": "Script",
+    "fichier": "ServerScriptService/MovementService.server.luau",
+    "instance": "ServerScriptService.MovementService"
+  },
+  {
+    "classe": "Script",
+    "fichier": "ServerScriptService/R15Characters.server.luau",
+    "instance": "ServerScriptService.R15Characters"
+  },
+  {
+    "classe": "Script",
+    "fichier": "ServerScriptService/RegionSync.server.luau",
+    "instance": "ServerScriptService.RegionSync"
+  },
+  {
+    "classe": "Script",
+    "fichier": "ServerScriptService/TeamService.server.luau",
+    "instance": "ServerScriptService.TeamService"
+  },
+  {
+    "classe": "ModuleScript",
+    "fichier": "ServerStorage/MonsterData.luau",
+    "instance": "ServerStorage.MonsterData"
+  },
+  {
+    "classe": "LocalScript",
+    "fichier": "StarterPack/Arc/BowClient.client.luau",
+    "instance": "StarterPack.Arc.BowClient"
+  },
+  {
+    "classe": "Script",
+    "fichier": "StarterPack/Arc/BowServer.server.luau",
+    "instance": "StarterPack.Arc.BowServer"
+  },
+  {
+    "classe": "LocalScript",
+    "fichier": "StarterPack/EpeeTest/CombatInput.client.luau",
+    "instance": "StarterPack.EpeeTest.CombatInput"
+  },
+  {
+    "classe": "Script",
+    "fichier": "StarterPack/EpeeTest/EpeeCombatServer.server.luau",
+    "instance": "StarterPack.EpeeTest.EpeeCombatServer"
+  },
+  {
+    "classe": "LocalScript",
+    "fichier": "StarterPlayer/StarterCharacter/Animate.client.luau",
+    "instance": "StarterPlayer.StarterCharacter.Animate"
+  },
+  {
+    "classe": "LocalScript",
+    "fichier": "StarterPlayer/StarterCharacterScripts/AnimationDefaults.client.luau",
+    "instance": "StarterPlayer.StarterCharacterScripts.AnimationDefaults"
+  },
+  {
+    "classe": "LocalScript",
+    "fichier": "StarterPlayer/StarterPlayerScripts/BodyMotion.client.luau",
+    "instance": "StarterPlayer.StarterPlayerScripts.BodyMotion"
+  },
+  {
+    "classe": "LocalScript",
+    "fichier": "StarterPlayer/StarterPlayerScripts/BowPose.client.luau",
+    "instance": "StarterPlayer.StarterPlayerScripts.BowPose"
+  },
+  {
+    "classe": "LocalScript",
+    "fichier": "StarterPlayer/StarterPlayerScripts/CameraLock.client.luau",
+    "instance": "StarterPlayer.StarterPlayerScripts.CameraLock"
+  },
+  {
+    "classe": "LocalScript",
+    "fichier": "StarterPlayer/StarterPlayerScripts/CampWarning.client.luau",
+    "instance": "StarterPlayer.StarterPlayerScripts.CampWarning"
+  },
+  {
+    "classe": "LocalScript",
+    "fichier": "StarterPlayer/StarterPlayerScripts/CombatAmbience.client.luau",
+    "instance": "StarterPlayer.StarterPlayerScripts.CombatAmbience"
+  },
+  {
+    "classe": "LocalScript",
+    "fichier": "StarterPlayer/StarterPlayerScripts/DragonWeather.client.luau",
+    "instance": "StarterPlayer.StarterPlayerScripts.DragonWeather"
+  },
+  {
+    "classe": "LocalScript",
+    "fichier": "StarterPlayer/StarterPlayerScripts/MonsterForgeUIController.client.luau",
+    "instance": "StarterPlayer.StarterPlayerScripts.MonsterForgeUIController"
+  },
+  {
+    "classe": "LocalScript",
+    "fichier": "StarterPlayer/StarterPlayerScripts/PasEtPoussiere.client.luau",
+    "instance": "StarterPlayer.StarterPlayerScripts.PasEtPoussiere"
+  },
+  {
+    "classe": "LocalScript",
+    "fichier": "StarterPlayer/StarterPlayerScripts/Regions.client.luau",
+    "instance": "StarterPlayer.StarterPlayerScripts.Regions"
+  },
+  {
+    "classe": "LocalScript",
+    "fichier": "StarterPlayer/StarterPlayerScripts/ShieldFade.client.luau",
+    "instance": "StarterPlayer.StarterPlayerScripts.ShieldFade"
+  },
+  {
+    "classe": "LocalScript",
+    "fichier": "StarterPlayer/StarterPlayerScripts/SprintClient.client.luau",
+    "instance": "StarterPlayer.StarterPlayerScripts.SprintClient"
+  },
+  {
+    "classe": "LocalScript",
+    "fichier": "StarterPlayer/StarterPlayerScripts/SwordCombo.client.luau",
+    "instance": "StarterPlayer.StarterPlayerScripts.SwordCombo"
+  },
+  {
+    "classe": "LocalScript",
+    "fichier": "StarterPlayer/StarterPlayerScripts/TeamSelect.client.luau",
+    "instance": "StarterPlayer.StarterPlayerScripts.TeamSelect"
+  },
+  {
+    "classe": "LocalScript",
+    "fichier": "StarterPlayer/StarterPlayerScripts/VideoStyleHUD.client.luau",
+    "instance": "StarterPlayer.StarterPlayerScripts.VideoStyleHUD"
+  },
+  {
+    "classe": "LocalScript",
+    "fichier": "StarterPlayer/StarterPlayerScripts/WeaponAnimations.client.luau",
+    "instance": "StarterPlayer.StarterPlayerScripts.WeaponAnimations"
+  },
+  {
+    "classe": "Script",
+    "fichier": "Workspace/Map/JoueurTest/Reapparition.server.luau",
+    "instance": "Workspace.Map.JoueurTest.Reapparition"
+  }
+]
