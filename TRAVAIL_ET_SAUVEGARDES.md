@@ -20,3 +20,13 @@
 - Animations Place1 intégrées : combo d’épée à 4 coups, lourd, garde, parade, contre et esquive.
 - Arc équipé à la main gauche, avec une seule prise et pose de tir R15.
 - Anciennes versions conservées dans `ServerStorage.ArchivesCarte` et dans `backups`.
+
+## Règle à partir du 8 octobre 2026
+
+Tous les prochains changements, scripts reçus, notes de mémoire et sauvegardes doivent rester dans `D:\GROW A MONSTER` :
+
+- code : `src\` ;
+- scripts reçus à intégrer : `references\` ou `src\` après validation ;
+- sauvegardes : `backups\` ;
+- décisions et mémoire : `CLAUDE.md` et ce fichier ;
+- place de travail : `grow.rbxl`.
