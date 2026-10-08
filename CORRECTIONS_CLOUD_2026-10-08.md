@@ -1,7 +1,8 @@
 # Corrections faites dans le cloud — 8 octobre 2026
 
 Base : le `grow.rbxl` envoyé le 8/10 (version Codex : combo de 4 coups, lourd, garde, parade, contre, esquive, arc main gauche).
-Fichier corrigé : `grow.rbxl` sur la branche `claude/salut-5gw17x` (l'original reste sur `main`).
+À donner à Codex : `POUR_CODEX.md` (les 9 scripts, différences + code complet).
+Autre possibilité : `grow.rbxl` déjà corrigé sur la branche `claude/salut-5gw17x` (l'original reste sur `main`).
 
 **9 scripts modifiés, rien d'autre.** Vérifié : seuls les 3 blocs « Source » du fichier changent ; objets (66 454),
 animations (AnimationId) et les 47 autres scripts (archives comprises) sont identiques octet pour octet.

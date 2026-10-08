@@ -7,6 +7,12 @@ Designs, noms et créatures 100 % originaux.
 ## Méthode (demande de l'utilisateur, 2026-10-06)
 UNE partie à la fois, « comme un pro » : définir la partie → FAIRE LES CHOIX ENSEMBLE (présenter les options avec une recommandation, il choisit) → construire → playtest → il valide → partie suivante (`PLAN.md`). Ne jamais enchaîner plusieurs parties d'un coup ni décider à sa place. Il précise souvent ses idées en cours de route : valider le périmètre avant de coder.
 « Retiens tout ce que j'ai dit » : chaque décision va dans le journal ci-dessous, chaque idée non encore décidée dans « À décider ».
+Réponses TRÈS courtes, une seule étape à la fois (demande répétée de l'utilisateur, 2026-10-08).
+
+## Travail depuis le cloud (règle de l'utilisateur, 2026-10-08)
+Une session cloud n'a pas accès à Roblox Studio. Elle ne livre PAS de .rbxl modifié : elle livre les scripts dans UN fichier
+`POUR_CODEX.md` (chemin Explorer, classe, différences + nouveau code complet, tests à faire). L'utilisateur le donne à Codex,
+qui a accès à son Roblox Studio et applique lui-même les changements. Dépôt GitHub : `MASHDEVFR/grow` ; outils cloud dans `tools-cloud/`.
 
 ## Journal des décisions
 - 2026-10-06 : on commence par la CARTE (avant la base, l'économie, etc.).
