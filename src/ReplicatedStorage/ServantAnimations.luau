@@ -1,6 +1,6 @@
 -- Animations des Servants façon VV: Ultimatum : garde, marche, sprint, combo de 4 coups, attaque lourde, blocage,
 -- déviation, contre, esquives, réactions aux coups. Poses calculées (main, lame, pieds au sol) sur le modèle Saber
--- avec ServerStorage.AtelierClaude.SolveurPoses. Lues par StarterPlayerScripts.AnimationClient.
+-- avec ServerStorage.AtelierClaude.SolveurPoses. Lues par StarterPlayerScripts.WeaponAnimations.
 local Anim = {}
 
 local function A(x, y, z) return CFrame.Angles(math.rad(x), math.rad(y or 0), math.rad(z or 0)) end
@@ -170,10 +170,12 @@ end
 P.SPRINT_HAUT = { RightShoulder = A(-40, 80, 0), RightElbow = A(0), RightWrist = A(-90, 0, -48), LeftShoulder = A(-48, -24, 24),
 	LeftElbow = A(132), Waist = A(-5, 0, 0) }
 
--- Prédiction locale : le joueur voit son propre geste sans attendre le serveur
+-- Prédiction locale : le joueur voit son propre geste sans attendre le serveur (appelée par CombatInput).
+-- seen = dernier geste serveur connu au moment de prédire : tout geste serveur plus récent et différent
+-- (coup reçu, geste refusé…) remplace la prédiction dans WeaponAnimations.
 Anim.predicted = {}
 function Anim.predict(character, act)
-	Anim.predicted[character] = { act = act, t = workspace:GetServerTimeNow() }
+	Anim.predicted[character] = { act = act, t = workspace:GetServerTimeNow(), seen = character:GetAttribute("ActT") }
 end
 
 return Anim

@@ -10,6 +10,7 @@ local SHOULDER_OFFSET = Vector3.new(1.75, 0.6, 0)
 local TOGGLE_KEYS = { [Enum.KeyCode.LeftAlt] = true, [Enum.KeyCode.RightAlt] = true }
 
 local locked = false
+local wasActive = false
 
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
 	if not gameProcessed and TOGGLE_KEYS[input.KeyCode] then
@@ -24,16 +25,22 @@ RunService:BindToRenderStep("CameraLock", Enum.RenderPriority.Camera.Value + 1, 
 	local active = locked and humanoid and root and humanoid.Health > 0 and not humanoid.PlatformStand
 
 	if not active then
-		if humanoid then
-			humanoid.AutoRotate = true
-			humanoid.CameraOffset = Vector3.zero
-		end
-		if UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter then
-			UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+		-- On ne rend la main qu'une fois, au déverrouillage : sinon on écraserait chaque image
+		-- l'AutoRotate coupé par d'autres scripts (visée à l'arc) et le personnage tremblerait.
+		if wasActive then
+			wasActive = false
+			if humanoid then
+				humanoid.AutoRotate = true
+				humanoid.CameraOffset = Vector3.zero
+			end
+			if UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter then
+				UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+			end
 		end
 		return
 	end
 
+	wasActive = true
 	UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
 	humanoid.AutoRotate = false
 	humanoid.CameraOffset = SHOULDER_OFFSET

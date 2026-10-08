@@ -1,7 +1,7 @@
 -- Outils de combat partagés par les scripts serveur.
 -- Cibles = ennemis PNJ + Servants des autres joueurs (PvP), jamais dans la zone sûre.
 -- Statuts (attributs sur le modèle) : StunUntil, SlowUntil, IFrameUntil, CounterUntil (os.clock serveur), Blocking, BlockStart,
--- Posture (0–100) + PostureT. Geste affiché : Act + ActT (heure serveur), lus par StarterPlayerScripts.AnimationClient.
+-- Posture (0–100) + PostureT. Geste affiché : Act + ActT (heure serveur), lus par StarterPlayerScripts.WeaponAnimations.
 -- Règles façon VV: Ultimatum : bloquer remplit la posture (pleine = garde brisée), déviation verte (parfaite) ou orange,
 -- attaques rouges (seules la déviation parfaite et le contre marchent), attaques de zone (seule l'esquive marche).
 local Players = game:GetService("Players")
@@ -100,13 +100,15 @@ end
 
 function Combat.stun(model, duration)
 	model:SetAttribute("StunUntil", math.max(model:GetAttribute("StunUntil") or 0, os.clock() + duration))
+	-- Même fin, en heure serveur partagée : le client la lit pour ne pas prédire un geste interdit
+	model:SetAttribute("StunEndT", math.max(model:GetAttribute("StunEndT") or 0, workspace:GetServerTimeNow() + duration))
 end
 
 function Combat.slow(model, duration)
 	model:SetAttribute("SlowUntil", os.clock() + duration)
 end
 
--- Geste à afficher (lu par AnimationClient sur tous les clients)
+-- Geste à afficher (lu par WeaponAnimations sur tous les clients)
 function Combat.setAct(model, name)
 	model:SetAttribute("Act", name)
 	model:SetAttribute("ActT", workspace:GetServerTimeNow())
@@ -348,6 +350,22 @@ function Combat.targetsInLine(attacker, origin, dir, length, halfWidth)
 	end
 	return out
 end
+
+-- La posture redescend pour tout le monde (joueurs, même sans arme en main, et PNJ) :
+-- une seule boucle ici plutôt qu'une par arme.
+task.spawn(function()
+	while true do
+		local dt = task.wait(0.1)
+		for _, player in Players:GetPlayers() do
+			if player.Character then
+				Combat.recoverPosture(player.Character, dt)
+			end
+		end
+		for _, enemy in CollectionService:GetTagged("Enemy") do
+			Combat.recoverPosture(enemy, dt)
+		end
+	end
+end)
 
 return Combat
 

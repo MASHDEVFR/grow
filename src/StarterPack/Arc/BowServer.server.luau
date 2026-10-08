@@ -3,6 +3,7 @@ local request=tool:WaitForChild("Request")
 local RunService=game:GetService("RunService")
 local Players=game:GetService("Players")
 local Debris=game:GetService("Debris")
+local Combat=require(game.ServerScriptService:WaitForChild("GrowCombat"))
 local lastShot=-math.huge
 local lastDraw=-math.huge
 local owner
@@ -48,6 +49,7 @@ request.OnServerEvent:Connect(function(player,action,direction,origin)
  local position=origin
  local velocity=direction.Unit*90
  arrow.CFrame=CFrame.lookAt(position,position+velocity);arrow.Parent=workspace.Projectiles
+ Debris:AddItem(arrow,6) -- filet : si le joueur meurt, ce script disparaît avec l'arc et ne nettoierait plus la flèche
  local tip=Instance.new("Part");tip.Name="Pointe";tip.Size=Vector3.new(.18,.18,.35)
  tip.Material=Enum.Material.Metal;tip.Color=Color3.fromRGB(185,192,198)
  tip.Anchored=true;tip.CanCollide=false;tip.CanTouch=false;tip.CanQuery=false;tip.CFrame=arrow.CFrame*CFrame.new(0,0,-1.35);tip.Parent=arrow
@@ -66,10 +68,13 @@ request.OnServerEvent:Connect(function(player,action,direction,origin)
   if hit then
    local model=hit.Instance:FindFirstAncestorOfClass("Model")
    local target=model and model:FindFirstChildOfClass("Humanoid")
-   if target and target.Health>0 then target:TakeDamage(15)end
+   -- Mêmes règles que l'épée : pas de tir allié, personne n'est touché dans un camp, esquive et garde comptent
+   if target and target.Health>0 then Combat.damageTarget(model,15,character)end
    local impact=Instance.new("Part");impact.Transparency=1;impact.Anchored=true
    impact.CanCollide=false;impact.CanTouch=false;impact.CanQuery=false;impact.Position=hit.Position;impact.Parent=workspace.Projectiles
-   local s=tool.BowHandle["Arrow Hit"]:Clone();s.Parent=impact;s:Play();Debris:AddItem(impact,2)
+   local hitSound=tool:FindFirstChild("BowHandle")and tool.BowHandle:FindFirstChild("Arrow Hit")
+   if hitSound then local s=hitSound:Clone();s.Parent=impact;s:Play()end
+   Debris:AddItem(impact,2)
    stop();return
   end
   position=nextPosition;arrow.CFrame=CFrame.lookAt(position,position+velocity)

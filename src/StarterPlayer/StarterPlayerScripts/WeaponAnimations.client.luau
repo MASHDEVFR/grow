@@ -29,7 +29,7 @@ RunService.PreAnimation:Connect(function()
  for c,r in rigs do
   for name,cf in r.base do if r.joints[name].Parent then r.joints[name].Transform=cf end end
   table.clear(r.base)
-  if not c.Parent then trail(r.tool,false);rigs[c]=nil end
+  if not c.Parent then trail(r.tool,false);rigs[c]=nil;Anim.predicted[c]=nil end
  end
 end)
 local function update(c,player,dt,now)
@@ -41,6 +41,13 @@ local function update(c,player,dt,now)
  local enabled=h.Health>0 and not h.Sit and h:GetState()~=Enum.HumanoidStateType.Swimming
  if not enabled then tool=nil end
  local act=c:GetAttribute("Act");local t0=c:GetAttribute("ActT")
+ -- Son propre geste prédit (CombatInput) passe avant celui du serveur, sauf si le serveur a décidé autre chose depuis
+ local guess=Anim.predicted[c]
+ if guess then
+  local clip=Anim.CLIPS[guess.act]
+  if not clip or now-guess.t>=clip.length or(t0~=guess.seen and act~=guess.act)then Anim.predicted[c]=nil
+  else act,t0=guess.act,guess.t end
+ end
  local pose,offset,upper
  if t0 and act then pose,offset,upper=Anim.clipPose(act,now-t0)end
  local reaction=pose and (act=="Touche"or act=="Projete"or act=="GardeBrisee")
@@ -72,15 +79,17 @@ local function update(c,player,dt,now)
   local shot=tool:GetAttribute("ShotAt");local elapsed=shot and now-shot or math.huge
   local aim=tool:GetAttribute("Aiming")or now<(tool:GetAttribute("DrawUntil")or 0)or elapsed<.45
   r.aim+=((aim and 1 or 0)-r.aim)*(1-math.exp(-16*dt))
-  for j in Anim.UPPER do target[j]=CFrame.identity:Lerp(bowPose[j]or CFrame.identity,r.aim)end
+  -- Sans viser, le haut du corps garde la marche normale (bras qui balancent) au lieu d'être figé
+  for j in Anim.UPPER do local base=r.joints[j].Transform;target[j]=base:Lerp(bowPose[j]or base,r.aim)end
   target.LeftShoulder=CFrame.Angles(math.rad(20),0,math.rad(-12)):Lerp(bowPose.LeftShoulder,r.aim)
   local release=math.clamp(1-elapsed/.25,0,1)
   target.RightElbow=target.RightElbow*CFrame.Angles(math.rad(-25*release),0,0)
-  local middle=tool.BowHandle:FindFirstChild("StringMiddle");local hand=c:FindFirstChild("RightHand")
+  local handle=tool:FindFirstChild("BowHandle")
+  local middle=handle and handle:FindFirstChild("StringMiddle");local hand=c:FindFirstChild("RightHand")
   if middle and hand then
    local grip=hand:FindFirstChild("RightGripAttachment")
-   middle.Position=Vector3.new(-1.47,0,0):Lerp(tool.BowHandle.CFrame:PointToObjectSpace(grip and grip.WorldPosition or hand.Position),r.aim*(1-release))
-   tool.BowHandle.NockedArrow.Enabled=r.aim>.1 and elapsed>.15
+   middle.Position=Vector3.new(-1.47,0,0):Lerp(handle.CFrame:PointToObjectSpace(grip and grip.WorldPosition or hand.Position),r.aim*(1-release))
+   local nocked=handle:FindFirstChild("NockedArrow");if nocked then nocked.Enabled=r.aim>.1 and elapsed>.15 end
   end
  end
  if reaction then target=pose;off=offset end
