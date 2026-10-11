@@ -13,6 +13,7 @@ Réponses TRÈS courtes, une seule étape à la fois (demande répétée de l'ut
 Une session cloud n'a pas accès à Roblox Studio. Elle ne livre PAS de .rbxl modifié : elle livre les scripts dans UN fichier
 `POUR_CODEX.md` (chemin Explorer, classe, différences + nouveau code complet, tests à faire). L'utilisateur le donne à Codex,
 qui a accès à son Roblox Studio et applique lui-même les changements. Dépôt GitHub : `MASHDEVFR/grow` ; outils cloud dans `tools-cloud/`.
+Livraison (2026-10-11, « pour l'instant oublie GitHub ») : envoyer `POUR_CODEX.md` directement dans la conversation, sans lien GitHub à télécharger.
 
 ## Journal des décisions
 - 2026-10-06 : on commence par la CARTE (avant la base, l'économie, etc.).
