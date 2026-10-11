@@ -102,5 +102,5 @@ DÉCISION (2026-10-06) : l'utilisateur télécharge ce système et l'insère dan
 - Sauvegarde DataStore nécessaire (argent, monstres) : prévue dans `PLAN.md`.
 
 ## Avancement
-- Place : `D:\GROW A MONSTER\GrowAMonster.rbxl`.
+- Place de travail ACTUELLE (2026-10-11, vue dans Studio) : `D:\GROW A MONSTER\GrowMonsterV2 (2).rbxl`. Avant : `grow.rbxl` (8/10), `GrowAMonster.rbxl` (6-7/10).
 - Étape 0 testée (playtest sans erreur) : œuf qui éclot, monstre qui suit, 3 aliments, croissance, couleur, mutation, évolution en Spora vérifiée en capture. Remplacée par le nouveau concept.

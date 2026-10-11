@@ -18,6 +18,7 @@ EXPLAIN = {
 HEADER = """# Pour Codex : ranger les nouveaux VFX + 9 scripts à mettre à jour dans Grow a Monster
 
 Préparé par Claude (session cloud, sans accès à Roblox Studio). **Ce fichier remplace tout ancien `POUR_CODEX.md`.**
+**Place de travail : `D:\\GROW A MONSTER\\GrowMonsterV2 (2).rbxl`** (celle ouverte dans Studio au 11/10) : travaille dedans.
 Commence par une sauvegarde de la place dans `D:\\GROW A MONSTER\\backups\\` (comme d'habitude).
 
 ## Partie A : ranger les nouveaux VFX pour plus tard (demande du 11/10)
@@ -40,6 +41,7 @@ comme le tri du 6/10 (voir `VFX_BIBLIOTHEQUE.md`).
 
 Première série de corrections ET animations de combat façon vidéo « Sword Combat 2 ».
 Base : `grow.rbxl` du 8/10 (combo de 4 coups, garde, parade, contre, esquive, arc main gauche).
+Les scripts de `GrowMonsterV2 (2).rbxl` ont pu changer depuis : compare chacun avant de le remplacer (règle du point 2).
 Si les 9 scripts sont déjà identiques au « Nouveau code complet » ci-dessous, il n'y a rien à faire : passe au point 5.
 
 1. (sauvegarde déjà faite au début)
